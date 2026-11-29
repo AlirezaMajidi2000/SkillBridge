@@ -116,6 +116,21 @@ document.addEventListener('DOMContentLoaded', function () {
         })[char]);
 
     }
+// ساخت گزینه‌های فیلتر از روی نقش‌های دیتابیس
+
+    if (userFilter && Array.isArray(window.rolesData)) {
+
+        userFilter.innerHTML = `
+        <option value="all">همه کاربران</option>
+
+        ${window.rolesData.map(role => `
+            <option value="${escapeHTML(role)}">
+                ${escapeHTML(roleNames[role] || role)}
+            </option>
+        `).join('')}
+    `;
+
+    }
 
 
     function getAvatar(name) {
@@ -126,9 +141,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     function getUserStatus(user) {
-
-        return statuses[user.status] || statuses.success;
-
+        return Number(user.is_active) === 1
+            ? { text: 'فعال', class: 'success' }
+            : { text: 'غیرفعال', class: 'rejected' };
     }
 
 
@@ -146,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
             role: user.role || '',
             date: user.date || '',
             dateValue: user.dateValue || 0,
-            status: statuses[user.status] ? user.status : 'success'
+            is_active: Number(user.is_active) === 1 ? 1 : null
         };
 
     }
@@ -422,10 +437,10 @@ document.addEventListener('DOMContentLoaded', function () {
                          <td>
                             <label class="toggle-switch">
                                 <input
-                                    type="checkbox"
-                                    class="user-status-toggle"
-                                    data-id="${user.id}"
-                                    ${user.status ? "checked" : ""}
+                                type="checkbox"
+                                class="user-status-toggle"
+                                data-id="${escapeHTML(user.id)}"
+                                ${Number(user.is_active) === 1 ? "checked" : ""}
                                 >
                                 <span class="toggle-slider"></span>
                             </label>
@@ -650,30 +665,72 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
+// ============================================
+// 14. Change User Status
+// ============================================
 
-    // ============================================
-    // 14. Change User Status
-    // ============================================
+    tbody.addEventListener('change', async function (event) {
 
-    tbody.addEventListener('change', function (event) {
+        const checkbox = event.target.closest('.user-status-toggle');
 
-        const select = event.target.closest('.status-select');
+        if (!checkbox) return;
 
-        if (!select) return;
+        const userId = checkbox.dataset.id;
 
         const user = users.find(
-            item => String(item.id) === String(select.dataset.userId)
+            item => String(item.id) === String(userId)
         );
 
         if (!user) return;
 
-        // فعلاً فقط در آرایه جاوااسکریپت تغییر می‌کند.
-        // برای ذخیره وضعیت در دیتابیس باید Route و Controller جداگانه اضافه شود.
+        // ذخیره وضعیت قبلی برای بازگرداندن در صورت خطا
+        const previousStatus = user.is_active;
 
-        user.status = select.value;
+        // مقدار جدید: فعال = 1 ، غیرفعال = null
+        const newStatus = checkbox.checked ? 1 : null;
+
+        checkbox.disabled = true;
+
+        try {
+
+            const requestUrl = '/admin/users/' + encodeURIComponent(userId) + '/status';
+
+            console.log('User ID:', userId);
+            console.log('Request URL:', requestUrl);
+
+            const data = await sendRequest(
+                requestUrl,
+                'PATCH',
+                {
+                    is_active: newStatus
+                }
+            );
+
+            // به‌روزرسانی اطلاعات کاربر در آرایه جاوااسکریپت
+            user.is_active = Number(data.is_active) === 1 ? 1 : null;
+
+            checkbox.checked = Number(data.is_active) === 1;
+
+            showToast(data.message, 'success');
+
+        } catch (error) {
+
+            // اگر درخواست ناموفق بود، وضعیت قبلی برگردد
+            user.is_active = previousStatus;
+
+            checkbox.checked = Number(previousStatus) === 1;
+
+            console.error(error);
+
+            showToast(error.message || 'تغییر وضعیت کاربر انجام نشد.', 'error');
+
+        } finally {
+
+            checkbox.disabled = false;
+
+        }
 
     });
-
 
     // ============================================
     // 15. Modal Helpers
@@ -770,7 +827,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="modal-item">
                         <span class="modal-label">وضعیت</span>
                         <span class="modal-value">
-                            ${user.status ? "فعال" : "غیرفعال"}
+                            ${Number(user.is_active) === 1 ? "فعال" : "غیرفعال"}
                         </span>
                     </div>
 

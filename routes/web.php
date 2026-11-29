@@ -56,7 +56,7 @@ Route::middleware(['auth' , 'role:Admin'])->group(function (){
 
     Route::post('/admin/users', [AdminDashboardController::class, 'store'])->name('admin.users.store');
     Route::put('/admin/users/{user}', [AdminDashboardController::class, 'update'])->name('admin.users.update');
-
+    Route::patch('/admin/users/{user}/status', [UserController::class, 'updateStatus'])->name('admin.users.status');
     Route::get('/admin/users', [AdminDashboardController::class, 'usersIndex'])->name('admin.users');
 
 

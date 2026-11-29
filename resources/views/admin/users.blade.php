@@ -49,15 +49,10 @@
                 placeholder="جست‌وجوی کاربران..."
             >
 
-            <select
-                class="user-filter"
-                id="userTypeFilter"
-            >
+            <select class="user-filter" id="userTypeFilter">
                 <option value="all">همه کاربران</option>
-                <option value="specialist">متخصص‌ها</option>
-                <option value="company">شرکت‌ها</option>
-                <option value="admin">مدیرها</option>
             </select>
+
 
             <select class="datatable-limit">
 
@@ -154,6 +149,7 @@
             'date' => $user->created_at->format('Y/m/d'),
             'dateValue' => $user->created_at->timestamp,
             'status' => 'success',
+            'is_active' => $user->is_active,
         ];
     })->values();
 @endphp
