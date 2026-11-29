@@ -259,6 +259,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const searchableText = [
                 user.name,
+                user.last_name,
                 // user.username,
                 user.email,
                 user.phone,
@@ -387,12 +388,20 @@ document.addEventListener('DOMContentLoaded', function () {
                         <td>
                             <div class="person">
 
-                                <span class="mini-avatar">
-                                    ${escapeHTML(getAvatar(user.name))}
+                                <span>
+                                    <b>${escapeHTML(user.first_name)}</b>
                                 </span>
 
+                            </div>
+                        </td>
+
+                        <!--lastname-->
+
+                        <td>
+                            <div class="person">
+
                                 <span>
-                                    <b>${escapeHTML(user.name)}</b>
+                                    <b>${escapeHTML(user.last_name)}</b>
                                 </span>
 
                             </div>
@@ -410,26 +419,16 @@ document.addEventListener('DOMContentLoaded', function () {
                             ${escapeHTML(user.date)}
                         </td>
 
-                        <td>
-
-                            <select
-                                class="status-select"
-                                data-user-id="${escapeHTML(user.id)}"
-                            >
-
-                                ${Object.entries(statuses).map(([key, value]) => `
-
-                                    <option
-                                        value="${key}"
-                                        ${user.status === key ? 'selected' : ''}
-                                    >
-                                        ${value.text}
-                                    </option>
-
-                                `).join('')}
-
-                            </select>
-
+                         <td>
+                            <label class="toggle-switch">
+                                <input
+                                    type="checkbox"
+                                    class="user-status-toggle"
+                                    data-id="${user.id}"
+                                    ${user.status ? "checked" : ""}
+                                >
+                                <span class="toggle-slider"></span>
+                            </label>
                         </td>
 
                         <td>
@@ -733,9 +732,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="modal-body">
 
                     <div class="modal-item">
-                        <span class="modal-label">نام</span>
+                        <span class="modal-label">نام و نام‌خانوادگی</span>
                         <span class="modal-value">
-                            ${escapeHTML(user.name)}
+                            ${escapeHTML(user.first_name)}
+                            ${escapeHTML(user.last_name)}
                         </span>
                     </div>
 
@@ -770,7 +770,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="modal-item">
                         <span class="modal-label">وضعیت</span>
                         <span class="modal-value">
-                            ${escapeHTML(status.text)}
+                            ${user.status ? "فعال" : "غیرفعال"}
                         </span>
                     </div>
 
@@ -914,28 +914,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
                         <select id="editRole" required>
 
-                            <option
-                                value="Specialist"
-                                ${user?.role === 'Specialist' ? 'selected' : ''}
-                            >
-                                متخصص
-                            </option>
+                            ${window.rolesData.map(role => `
 
-                            <option
-                                value="CompanyAdmin"
-                                ${user?.role === 'CompanyAdmin' ? 'selected' : ''}
-                            >
-                                شرکت
-                            </option>
+                                <option
+                                    value="${escapeHTML(role)}"
+                                    ${user?.role === role ? 'selected' : ''}
+                                >
+                                    ${escapeHTML(roleNames[role] || role)}
+                                </option>
 
-                            <option
-                                value="Admin"
-                                ${user?.role === 'Admin' ? 'selected' : ''}
-                            >
-                                مدیر
-                            </option>
+                            `).join('')}
 
                         </select>
+
 
                     </div>
 
@@ -994,11 +985,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
             event.preventDefault();
 
-            const firstName = editModal
+            const first_name = editModal
                 .querySelector('#editFirstName')
                 .value.trim();
 
-            const lastName = editModal
+            const last_name = editModal
                 .querySelector('#editLastName')
                 .value.trim();
 
@@ -1019,7 +1010,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .value;
 
 
-            if (!firstName || !lastName || !phone || !email || !role) {
+            if (!first_name || !last_name || !phone || !email || !role) {
 
                 alert('لطفاً تمام فیلدهای ضروری را تکمیل کنید.');
 
@@ -1047,8 +1038,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
             const requestData = {
-                first_name: firstName,
-                last_name: lastName,
+                first_name: first_name,
+                last_name: last_name,
                 phone: phone,
                 email: email,
                 role: role

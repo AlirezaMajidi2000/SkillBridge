@@ -20,3 +20,75 @@
 .datatable-controls .user-filter:focus {
     border-color: var(--primary, #20686c);
 }
+
+/* ============================================
+   Users Datatable Toggle Switch
+============================================ */
+
+/* Toggle Switch */
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 25px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* مخفی کردن چک‌باکس اصلی */
+
+.toggle-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* بدنه کلید */
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background-color: #cbd5d1;
+    border-radius: 30px;
+    transition: 0.3s ease;
+}
+
+/* دایره سفید داخل کلید */
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    right: 3px;
+    top: 3px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: 0.3s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+/* حالت فعال */
+
+.toggle-switch input:checked + .toggle-slider {
+    background-color: #20686c;
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(-21px);
+}
+
+/* حالت Hover */
+
+.toggle-switch:hover .toggle-slider {
+    filter: brightness(0.95);
+}
+
+/* حالت Focus */
+
+.toggle-switch input:focus-visible + .toggle-slider {
+    outline: 3px solid rgba(32, 104, 108, 0.2);
+    outline-offset: 3px;
+}

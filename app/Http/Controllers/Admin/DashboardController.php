@@ -48,7 +48,8 @@ class DashboardController extends Controller
     {
         Gate::authorize('view-admin-dashboard');
         $users = User::with('roles')->latest()->get();
-        return view('admin.users', compact('users'));
+        $roles = Role::where('guard_name', 'web')->get();
+        return view('admin.users', compact('users', 'roles'));
     }
 
     public function rolesIndex()

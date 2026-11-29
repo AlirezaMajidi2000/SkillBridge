@@ -580,6 +580,17 @@ tbody tr:last-child td {
     border-bottom: 0;
 }
 
+td::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 40%;
+    width: 1px;
+    background: #edf2ef;
+}
+
 tbody tr:hover {
     background: #fbfdfc;
 }

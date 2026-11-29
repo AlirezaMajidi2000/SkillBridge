@@ -84,6 +84,10 @@
                         نام
                     </th>
 
+                    <th data-sort="lastname">
+                        نام خانوادگی
+                    </th>
+
                     <th data-sort="username">
                         نام کاربری
                     </th>
@@ -158,6 +162,8 @@
 
     <script>
         window.usersData = {{ Illuminate\Support\Js::from($usersData) }};
+        window.rolesData = @json($roles->pluck('name'));
+
     </script>
 
 
