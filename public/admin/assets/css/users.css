@@ -92,3 +92,40 @@
     outline: 3px solid rgba(32, 104, 108, 0.2);
     outline-offset: 3px;
 }
+
+.edit-form-group {
+    position: relative;
+}
+
+.edit-form-group input {
+    width: 100%;
+    padding-left: 45px;
+    box-sizing: border-box;
+}
+
+.toggle_password {
+    position: absolute;
+    left: 12px;
+    top: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+    border: none;
+    background: transparent;
+
+    color: var(--muted);
+    font-size: 17px;
+
+    cursor: pointer;
+    z-index: 2;
+}
+
+.toggle_password:hover {
+    color: var(--primary);
+}

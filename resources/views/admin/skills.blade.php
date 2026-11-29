@@ -72,7 +72,9 @@
     </div>
 
 @endsection
+<!-- toast alert  -->
 
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
 @push('scripts')
     <script src="{{ asset('admin/assets/js/skills.js') }}"></script>
 @endpush

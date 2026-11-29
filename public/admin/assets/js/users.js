@@ -903,9 +903,19 @@ document.addEventListener('DOMContentLoaded', function () {
                                 required
                             >
 
+                            <button
+                                type="button"
+                                class="toggle_password"
+                                id="togglePassword"
+                                aria-label="نمایش رمز عبور"
+                            >
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+
                         </div>
 
                     ` : ''}
+
 
 
                     <div class="edit-form-group">
@@ -1012,7 +1022,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (!first_name || !last_name || !phone || !email || !role) {
 
-                alert('لطفاً تمام فیلدهای ضروری را تکمیل کنید.');
+                showToast('لطفاً تمام فیلدهای ضروری را تکمیل کنید.','error');
 
                 return;
 
@@ -1021,7 +1031,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (isDuplicateEmail(email, user?.id)) {
 
-                alert('این ایمیل قبلاً ثبت شده است.');
+                showToast('این ایمیل قبلاً ثبت شده است.', "warning");
 
                 return;
 
@@ -1030,7 +1040,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (isDuplicatePhone(phone, user?.id)) {
 
-                alert('این شماره موبایل قبلاً ثبت شده است.');
+                showToast('این شماره موبایل قبلاً ثبت شده است.' , "warning");
 
                 return;
 
@@ -1124,7 +1134,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 closeModal(editModal);
 
-                alert(
+                showToast(
                     data.message ||
                     (isEdit
                         ? 'اطلاعات کاربر با موفقیت ویرایش شد.'
@@ -1136,7 +1146,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 console.error(error);
 
-                alert(error.message || 'ارتباط با سرور برقرار نشد.');
+                showToast(error.message || 'ارتباط با سرور برقرار نشد.' , "info");
 
             } finally {
 
@@ -1264,14 +1274,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     closeModal(deleteModal);
 
-                    alert(data.message || 'کاربر با موفقیت حذف شد.');
+                    showToast(data.message || 'کاربر با موفقیت حذف شد.' , "success");
 
 
                 } catch (error) {
 
                     console.error(error);
 
-                    alert(error.message || 'حذف کاربر انجام نشد.');
+                    showToast(error.message ||  'حذف کاربر انجام نشد.' , "error");
 
                     confirmButton.disabled = false;
 
@@ -1427,5 +1437,37 @@ document.addEventListener('DOMContentLoaded', function () {
     users = users.map(normalizeUser);
 
     renderTable();
+
+});
+
+// show or hide
+
+document.addEventListener("click", function (e) {
+
+    const toggleBtn = e.target.closest(".toggle_password");
+
+    if (!toggleBtn) return;
+
+    const parent = toggleBtn.closest(".edit-form-group");
+    const passwordInput = parent.querySelector("#editPassword");
+    const icon = toggleBtn.querySelector("i");
+
+    if (passwordInput.type === "password") {
+
+        passwordInput.type = "text";
+
+        icon.classList.replace("fa-eye", "fa-eye-slash");
+
+        toggleBtn.setAttribute("aria-label", "مخفی کردن رمز عبور");
+
+    } else {
+
+        passwordInput.type = "password";
+
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+
+        toggleBtn.setAttribute("aria-label", "نمایش رمز عبور");
+
+    }
 
 });
