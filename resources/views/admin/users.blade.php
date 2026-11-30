@@ -146,6 +146,7 @@
             'email' => $user->email,
             'username' => $user->email,
             'role' => $user->getRoleNames()->first(),
+            'role_display_name' => $user->roles->first()?->display_name,
             'date' => $user->created_at->format('Y/m/d'),
             'dateValue' => $user->created_at->timestamp,
             'status' => 'success',
@@ -163,8 +164,10 @@
     <script>
         window.usersData = {{ Illuminate\Support\Js::from($usersData) }};
         window.rolesData = @json($roles->pluck('name'));
+        window.rolesData = @json($roles);
 
     </script>
+
 
 
     <script src="{{ asset('admin/assets/js/users.js') }}"></script>

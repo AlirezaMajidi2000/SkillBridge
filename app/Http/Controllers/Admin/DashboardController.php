@@ -48,8 +48,12 @@ class DashboardController extends Controller
     {
         Gate::authorize('view-admin-dashboard');
         $users = User::with('roles')->latest()->get();
-        $roles = Role::where('guard_name', 'web')->get();
+        $roles = Role::where('guard_name', 'web')
+            ->select('name', 'display_name')
+            ->orderBy('name')
+            ->get();
         return view('admin.users', compact('users', 'roles'));
+
     }
 
     public function rolesIndex()
@@ -236,17 +240,19 @@ class DashboardController extends Controller
 
         $user->update([
             'first_name' => $validated['first_name'],
-
             'last_name' => $validated['last_name'],
-
             'name' => $validated['first_name'] . ' ' . $validated['last_name'],
-
             'phone' => $validated['phone'],
-
             'email' => $validated['email'],
         ]);
 
+        // تغییر نقش کاربر
         $user->syncRoles([$validated['role']]);
+
+        // دریافت نقش جدید همراه با نام فارسی
+        $user->load('roles');
+
+        $role = $user->roles->first();
 
         return response()->json([
             'message' => 'اطلاعات کاربر با موفقیت ویرایش شد.',
@@ -259,13 +265,18 @@ class DashboardController extends Controller
                 'phone' => $user->phone,
                 'email' => $user->email,
                 'username' => $user->email,
-                'role' => $user->getRoleNames()->first(),
+
+                'role' => $role?->name,
+                'role_display_name' => $role?->display_name,
+
                 'date' => $user->created_at->format('Y/m/d'),
                 'dateValue' => $user->created_at->timestamp,
-                'status' => 'success',
+
+                'is_active' => $user->is_active,
             ],
         ]);
     }
+
     public function destroy(User $user)
     {
         Gate::authorize('view-admin-dashboard');

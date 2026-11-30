@@ -163,7 +163,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     function showError(message) {
-        alert(message || "خطایی رخ داده است.");
+        showToast(message || "خطایی رخ داده است." , "error");
     }
 
 
@@ -568,7 +568,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             await loadRoles();
 
-            alert(data.message || "نقش جدید با موفقیت ثبت شد.");
+            showToast(data.message || "نقش جدید با موفقیت ثبت شد." , "success");
 
         } catch (error) {
 
@@ -1313,7 +1313,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             await loadRoles();
 
-            alert(data.message || "نقش با موفقیت حذف شد.");
+            showToast(data.message || "نقش با موفقیت حذف شد." , "success");
 
         } catch (error) {
 

@@ -312,6 +312,7 @@
 
 <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
 @push('scripts')
+    <script src="{{ asset('assets/js/archive.js') }}"></script>
 
     <script>
         window.rolesDataUrl = "{{ route('admin.roles.data') }}";

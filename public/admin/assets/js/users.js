@@ -124,8 +124,8 @@ document.addEventListener('DOMContentLoaded', function () {
         <option value="all">همه کاربران</option>
 
         ${window.rolesData.map(role => `
-            <option value="${escapeHTML(role)}">
-                ${escapeHTML(roleNames[role] || role)}
+            <option value="${escapeHTML(role.name)}">
+                ${escapeHTML(role.display_name)}
             </option>
         `).join('')}
     `;
@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         </td>
 
                         <td>
-                            ${escapeHTML(roleNames[user.role] || 'نامشخص')}
+                        ${escapeHTML(user.role_display_name || 'نامشخص')}
                         </td>
 
                         <td>
@@ -982,15 +982,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         <select id="editRole" required>
 
                             ${window.rolesData.map(role => `
+                            <option
+                                value="${escapeHTML(role.name)}"
+                                ${user?.role === role.name ? 'selected' : ''}
+                            >
+                                ${escapeHTML(role.display_name)}
+                            </option>
 
-                                <option
-                                    value="${escapeHTML(role)}"
-                                    ${user?.role === role ? 'selected' : ''}
-                                >
-                                    ${escapeHTML(roleNames[role] || role)}
-                                </option>
-
-                            `).join('')}
+                        `).join('')}
 
                         </select>
 
