@@ -78,7 +78,7 @@ body {
 
 .brand-caption {
     font-size: 11px;
-    color: var(--muted);
+    color: var(--accent);
     margin-top: 2px;
 }
 
@@ -170,12 +170,12 @@ body {
 
 .forgot-password {
     text-decoration: none;
-    color: var(--primary);
+    color: var(--accent);
     font-weight: 600;
 }
 
 .forgot-password:hover {
-    color: var(--accent-dark);
+    color: var(--primary);
 }
 
 .login-button {
@@ -206,13 +206,13 @@ body {
 }
 
 .register-text a {
-    color: var(--primary);
+    color: var(--accent);
     text-decoration: none;
     font-weight: 700;
 }
 
 .register-text a:hover {
-    color: var(--accent-dark);
+    color: var(--primary);
 }
 
 /* بخش معرفی */
@@ -313,6 +313,11 @@ body {
     font-size: 12px;
 }
 
+.toggle_password{
+    background-color: transparent;
+    border: 2px solid transparent;
+}
+
 /* ریسپانسیو */
 
 @media (max-width: 850px) {
@@ -323,7 +328,7 @@ body {
     }
 
     .login-visual {
-        display: none;
+        order: -1;
     }
 
     .login-form-section {
@@ -379,22 +384,4 @@ body {
     .input-wrapper {
         height: 51px;
     }
-
 }
-.toggle-password {
-     background: none;
-     border: none;
-     cursor: pointer;
-     color: #777;
-     font-size: 16px;
-     padding: 5px;
-     display: flex;
-     align-items: center;
-     justify-content: center;
- }
-
-.toggle-password:hover {
-    color: #333;
-}
-
-

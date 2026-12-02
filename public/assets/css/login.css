@@ -1,3 +1,4 @@
+
 /* ==============================
    VARIABLES
 ============================== */
@@ -114,7 +115,7 @@ button {
 
 .brand-info span {
     font-size: 12px;
-    color: var(--text-muted);
+    color: var(--orange);
 }
 
 .form-heading {
@@ -174,6 +175,7 @@ button {
     color: var(--text);
     font-size: 13px;
     transition: 0.25s ease;
+    direction: rtl;
 }
 
 .form-group input::placeholder {
@@ -193,7 +195,117 @@ button {
 
 
 /* ==============================
-   PASSWORD
+   PASSWORD INPUT BOX
+============================== */
+
+.login_input_box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 50px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--input-bg);
+    transition: 0.25s ease;
+}
+
+.login_input_box:hover {
+    border-color: #b8d6cc;
+}
+
+.login_input_box:focus-within {
+    border-color: var(--primary);
+    background: var(--white);
+    box-shadow: 0 0 0 4px rgba(32, 104, 108, 0.08);
+}
+
+/* Password and confirmation inputs */
+
+.login_input_box input,
+.login_input_box input[type="password"],
+.login_input_box input[type="text"] {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0 0 0 38px !important;
+    margin: 0;
+    border: none !important;
+    border-radius: 0;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--text);
+    font-size: 13px;
+    direction: rtl;
+}
+
+/* Remove default input focus effects */
+
+.login_input_box input:focus,
+.login_input_box input:hover {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+/* Eye button */
+
+.login_input_box .toggle_password {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+    margin: 0;
+
+    color: var(--text);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+    z-index: 2;
+    transition: color 0.2s ease;
+}
+
+.login_input_box .toggle_password i {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.login_input_box .toggle_password:hover {
+    color: var(--primary);
+}
+
+.login_input_box .toggle_password:focus {
+    outline: none;
+}
+
+
+/* ==============================
+   EMAIL
+============================== */
+
+#email {
+    direction: ltr !important;
+}
+
+
+/* ==============================
+   PASSWORD HINT
 ============================== */
 
 .password-hint {
@@ -209,14 +321,13 @@ button {
 
 .terms {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     margin-top: 2px;
 }
 
 .terms input {
     accent-color: var(--primary);
-    margin-top: 5px;
     cursor: pointer;
 }
 
@@ -278,14 +389,14 @@ button {
 }
 
 .login-link a {
-    color: var(--primary);
+    color: var(--orange);
     font-weight: 700;
     text-decoration: none;
     margin-right: 4px;
 }
 
 .login-link a:hover {
-    color: var(--primary-dark);
+    color: var(--primary);
 }
 
 

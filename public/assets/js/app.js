@@ -1,20 +1,85 @@
+
+// ============================================
+// 1. Mobile Navigation
+// ============================================
+
 const menu = document.getElementById("menu");
 const nav = document.getElementById("nav");
-menu.addEventListener("click", () => nav.classList.toggle("open"));
-nav.querySelectorAll("a").forEach((a) =>
-    a.addEventListener("click", () => nav.classList.remove("open")),
-);
+const navOverlay = document.querySelector(".nav-overlay");
+
+function openMenu() {
+    nav.classList.add("open");
+    navOverlay.classList.add("active");
+
+    menu.setAttribute("aria-expanded", "true");
+}
+
+function closeMenu() {
+    nav.classList.remove("open");
+    navOverlay.classList.remove("active");
+
+    menu.setAttribute("aria-expanded", "false");
+}
+
+// باز و بسته کردن منو با دکمه همبرگری
+
+if (menu && nav && navOverlay) {
+
+    menu.setAttribute("aria-expanded", "false");
+
+    menu.addEventListener("click", () => {
+        const isOpen = nav.classList.contains("open");
+
+        if (isOpen) {
+            closeMenu();
+        } else {
+            openMenu();
+        }
+    });
+
+    // بستن منو با کلیک روی Overlay
+
+    navOverlay.addEventListener("click", closeMenu);
+
+    // بستن منو با کلیک روی لینک‌ها
+
+    nav.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", closeMenu);
+    });
+
+    // بستن منو با کلید Escape
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && nav.classList.contains("open")) {
+            closeMenu();
+        }
+    });
+
+}
+
+
+// ============================================
+// 2. Scroll Reveal Animation
+// ============================================
+
 const io = new IntersectionObserver(
-    (items) =>
+    (items) => {
         items.forEach((item) => {
             if (item.isIntersecting) {
                 item.target.classList.add("visible");
                 io.unobserve(item.target);
             }
-        }),
-    { threshold: 0.12 },
+        });
+    },
+    {
+        threshold: 0.12
+    }
 );
-document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+document.querySelectorAll(".reveal").forEach((el) => {
+    io.observe(el);
+});
+
 //////////////////////////////////////////////////////////////////////////////
 
 
@@ -22,10 +87,8 @@ document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
 let images = [
     'assets/image/zagro-hub.jpg',
-    'assets/image/person_1.jpg',
-    'assets/image/person_2.jpg',
-    'assets/image/image4.jpg',
-    'assets/image/image5.jpg'
+    'assets/image/zagro-wide.jpg',
+    'assets/image/zagro-coworking.jpg'
 ];
 
 let header = document.querySelector('.hero');
@@ -67,50 +130,56 @@ showSlides();
 
 // اسلایدر هدر
 
-// اسلایدر قسمت مقصد دیدار 
+// اسلایدر قسمت مقصد دیدار
 
 const chipsBtnOne = document.querySelector('.chips-btn-one')
 const chipsBtnTwo = document.querySelector('.chips-btn-two')
 const chipsBtnThree = document.querySelector('.chips-btn-three')
+const chipsBtnFour = document.querySelector('.chips-btn-four')
+const chipsBtnFive = document.querySelector('.chips-btn-five')
+
 
 const imageOne = document.querySelector('.image-one')
 const imageTwo = document.querySelector('.image-two')
 const imageThree = document.querySelector('.image-three')
+const imageFour = document.querySelector('.image-four')
+const imageFive = document.querySelector('.image-five')
 
 
-chipsBtnOne.addEventListener('click', function(){
-    imageOne.classList.remove('hidden')
-    imageOne.classList.add('show')
+function showImage(selectedImage, allImages) {
+    allImages.forEach(function(image) {
+        image.classList.remove('show')
+        image.classList.add('hidden')
+    })
 
-    imageTwo.classList.remove('show')
-    imageTwo.classList.add('hidden')
+    selectedImage.classList.remove('hidden')
+    selectedImage.classList.add('show')
+}
 
-    imageThree.classList.remove('show')
-    imageThree.classList.add('hidden')
+const allImages = [
+    imageOne,
+    imageTwo,
+    imageThree,
+    imageFour,
+    imageFive
+]
+
+chipsBtnOne.addEventListener('click', function() {
+    showImage(imageOne, allImages)
 })
 
-
-chipsBtnTwo.addEventListener('click', function(){
-    imageTwo.classList.remove('hidden')
-    imageTwo.classList.add('show')
-
-    imageOne.classList.remove('show')
-    imageOne.classList.add('hidden')
-
-    imageThree.classList.remove('show')
-    imageThree.classList.add('hidden')
+chipsBtnTwo.addEventListener('click', function() {
+    showImage(imageTwo, allImages)
 })
 
-
-chipsBtnThree.addEventListener('click', function(){
-    imageThree.classList.remove('hidden')
-    imageThree.classList.add('show')
-
-    imageOne.classList.remove('show')
-    imageOne.classList.add('hidden')
-
-    imageTwo.classList.remove('show')
-    imageTwo.classList.add('hidden')
+chipsBtnThree.addEventListener('click', function() {
+    showImage(imageThree, allImages)
 })
 
-// اسلایدر قسمت مقصد دیدار 
+chipsBtnFour.addEventListener('click', function() {
+    showImage(imageFour, allImages)
+})
+
+chipsBtnFive.addEventListener('click', function() {
+    showImage(imageFive, allImages)
+})

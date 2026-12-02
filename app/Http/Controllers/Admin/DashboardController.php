@@ -217,7 +217,6 @@ class DashboardController extends Controller
 
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:255'],
-
             'last_name' => ['required', 'string', 'max:255'],
 
             'phone' => [
@@ -241,7 +240,7 @@ class DashboardController extends Controller
         $user->update([
             'first_name' => $validated['first_name'],
             'last_name' => $validated['last_name'],
-            'name' => $validated['first_name'] . ' ' . $validated['last_name'],
+            'username' => $validated['username'],
             'phone' => $validated['phone'],
             'email' => $validated['email'],
         ]);
@@ -261,10 +260,9 @@ class DashboardController extends Controller
                 'id' => $user->id,
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
-                'name' => $user->name,
                 'phone' => $user->phone,
                 'email' => $user->email,
-                'username' => $user->email,
+                'username' => $user->username,
 
                 'role' => $role?->name,
                 'role_display_name' => $role?->display_name,
@@ -344,7 +342,7 @@ class DashboardController extends Controller
                 'name' => $user->name,
                 'phone' => $user->phone,
                 'email' => $user->email,
-                'username' => $user->email,
+                'username' => $user->username,
                 'role' => $user->getRoleNames()->first(),
                 'date' => $user->created_at->format('Y/m/d'),
                 'dateValue' => $user->created_at->timestamp,

@@ -144,7 +144,7 @@
             'name' => $user->name,
             'phone' => $user->phone,
             'email' => $user->email,
-            'username' => $user->email,
+            'username' => $user->username,
             'role' => $user->getRoleNames()->first(),
             'role_display_name' => $user->roles->first()?->display_name,
             'date' => $user->created_at->format('Y/m/d'),

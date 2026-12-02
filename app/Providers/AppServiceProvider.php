@@ -38,11 +38,7 @@ class AppServiceProvider extends ServiceProvider
 
             $login = trim($request->input('login'));
 
-            $field = filter_var($login, FILTER_VALIDATE_EMAIL)
-                ? 'email'
-                : 'phone';
-
-            $user = User::where($field, $login)->first();
+            $user = User::where('username', $login)->first();
 
             if ($user && Hash::check($request->password, $user->password)) {
                 return $user;

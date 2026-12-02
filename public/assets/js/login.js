@@ -1,10 +1,22 @@
-const firstName = document.querySelector('#firstName')
-const lastName = document.querySelector('#lastName')
-const phone = document.querySelector('#phone')
-const email = document.querySelector('#email')
-const password = document.querySelector('#password')
-const confirmPassword = document.querySelector('#confirmPassword')
-const passwordHint = document.querySelector('.password-hint')
+
+const firstName = document.querySelector('#firstName');
+const lastName = document.querySelector('#lastName');
+const userName = document.querySelector('#username');
+const phone = document.querySelector('#phone');
+const email = document.querySelector('#email');
+
+const password = document.querySelector('#password');
+const confirmPassword = document.querySelector('#password_confirmation');
+
+const passwordHint = document.querySelector('.password-hint');
+
+const togglePassword = document.querySelector('#togglePassword');
+const confirmTogglePassword = document.querySelector('#togglePassword2');
+
+console.log(togglePassword);
+console.log(password);
+
+
 
 firstName.addEventListener('input', function () {
     if (!validateInput(firstName.value.trim(), regexPatterns.firstName)) {
@@ -18,6 +30,15 @@ firstName.addEventListener('input', function () {
 lastName.addEventListener('input', function () {
     if (!validateInput(lastName.value.trim(), regexPatterns.lastName)) {
         passwordHint.innerHTML = 'نام خانوادگی نامعتبر'
+        passwordHint.style.color = 'red'
+    }else{
+        passwordHint.innerHTML = ''
+    }
+});
+
+userName.addEventListener('input', function () {
+    if (!validateInput(userName.value.trim(), regexPatterns.username)) {
+        passwordHint.innerHTML = 'نام کاربری نامعتبر'
         passwordHint.style.color = 'red'
     }else{
         passwordHint.innerHTML = ''
@@ -59,3 +80,9 @@ confirmPassword.addEventListener('input', function () {
         passwordHint.innerHTML = ''
     }
 });
+
+// show or hide password
+
+togglePasswordVisibility(togglePassword, password);
+
+togglePasswordVisibility(confirmTogglePassword, confirmPassword);
