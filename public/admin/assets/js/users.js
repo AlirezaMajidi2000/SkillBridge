@@ -1374,20 +1374,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
         const action = button.dataset.action;
-
-
         if (action === 'view') {
 
-            openViewModal(user);
+            if (!user.profile_is_complete) {
+                showToast('پروفایل این کاربر هنوز تکمیل نشده است', 'warning');
+                return;
+            }
 
-        } else if (action === 'edit') {
+            if (user.role === 'Specialist') {
 
-            openUserForm(user);
+                window.location.href =
+                    `/admin/users/${encodeURIComponent(userId)}/specialist-profile`;
 
-        } else if (action === 'delete') {
+            } else if (user.role === 'CompanyAdmin') {
 
-            openDeleteModal(user);
+                window.location.href =
+                    `/admin/users/${encodeURIComponent(userId)}/company-profile`;
 
+            } else {
+
+                openViewModal(user);
+
+            }
         }
 
     });

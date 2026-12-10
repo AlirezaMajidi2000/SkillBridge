@@ -10,11 +10,9 @@ use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
 {
-    use PasswordValidationRules;
-
     public function create(array $input): User
     {
-        Validator::make($input, [
+        $validated = Validator::make($input, [
             'firstName' => ['required', 'string', 'max:50'],
             'lastName' => ['required', 'string', 'max:70'],
 
@@ -41,24 +39,32 @@ class CreateNewUser implements CreatesNewUsers
                 Rule::unique('users', 'email'),
             ],
 
-            'password' => $this->passwordRules(),
+            'role' => [
+                'required',
+                Rule::in(['Specialist', 'CompanyAdmin']),
+            ],
 
-            'password_confirmation' => ['required', 'same:password'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
 
             'terms' => ['accepted'],
+
         ])->validate();
 
         $user = User::create([
-            'first_name' => $input['firstName'],
-            'last_name' => $input['lastName'],
-            'username' => $input['username'],
-//            'name' => $input['firstName'] . ' ' . $input['lastName'],
-            'phone' => $input['phone'],
-            'email' => $input['email'],
-            'password' => Hash::make($input['password']),
+            'first_name' => $validated['firstName'],
+            'last_name' => $validated['lastName'],
+            'username' => $validated['username'],
+            'phone' => $validated['phone'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
         ]);
 
-        $user->assignRole('Specialist');
+        $user->assignRole($validated['role']);
 
         return $user;
     }

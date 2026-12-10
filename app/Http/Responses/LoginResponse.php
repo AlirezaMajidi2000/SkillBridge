@@ -15,11 +15,19 @@ class LoginResponse implements LoginResponseContract
         }
 
         if ($user->hasRole('CompanyAdmin')) {
-            return redirect()->route('company.dashboard');
+            if ($user->companyProfile?->is_completed) {
+                return redirect()->route('company.dashboard');
+            }
+
+            return redirect()->route('company.profile.step1');
         }
 
         if ($user->hasRole('Specialist')) {
-            return redirect()->route('specialist.dashboard');
+            if ($user->specialistProfile?->is_completed) {
+                return redirect()->route('specialist.dashboard');
+            }
+
+            return redirect()->route('specialist.profile.step1');
         }
 
         abort(403, 'شما نقش معتبری برای ورود ندارید.');

@@ -191,6 +191,37 @@
 
                 </div>
 
+
+                <!-- Role -->
+
+                <div class="form-group">
+
+                    <label for="role" class="font-YekanBakh">
+                        نوع حساب کاربری
+                    </label>
+
+                    <select
+                        id="role"
+                        name="role"
+                        required
+                    >
+                        <option value="" disabled {{ old('role') ? '' : 'selected' }}>
+                            نوع حساب کاربری خود را انتخاب کنید
+                        </option>
+
+                        <option value="Specialist" {{ old('role') == 'Specialist' ? 'selected' : '' }}>
+                            متخصص
+                        </option>
+
+                        <option value="CompanyAdmin" {{ old('role') == 'CompanyAdmin' ? 'selected' : '' }}>
+                            مدیر شرکت
+                        </option>
+
+                    </select>
+
+                </div>
+
+
                 <!-- Password & Password Confirmation -->
 
                 <div class="form-row">

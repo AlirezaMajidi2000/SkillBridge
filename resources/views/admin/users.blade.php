@@ -134,7 +134,6 @@
     <div class="delete_modal"></div>
 
 @endsection
-
 @php
     $usersData = $users->map(function ($user) {
         return [
@@ -147,6 +146,13 @@
             'username' => $user->username,
             'role' => $user->getRoleNames()->first(),
             'role_display_name' => $user->roles->first()?->display_name,
+
+            'profile_is_complete' => match ($user->getRoleNames()->first()) {
+            'Specialist' => (bool) $user->specialistProfile?->is_completed,
+            'CompanyAdmin' => (bool) $user->companyProfile?->is_completed,
+            default => false,
+            },
+
             'date' => $user->created_at->format('Y/m/d'),
             'dateValue' => $user->created_at->timestamp,
             'status' => 'success',

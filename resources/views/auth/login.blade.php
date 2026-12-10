@@ -43,15 +43,15 @@
                 برای ورود به حساب کاربری خود، اطلاعات زیر را وارد کنید.
             </p>
         </div>
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
+
         <form action="{{route('login')}}" method="POST">
             @csrf
+            @if ($errors->any())
+                <div class="login-error">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>نام کاربری یا رمز عبور واردشده صحیح نیست.</span>
+                </div>
+            @endif
             <div class="input-group">
                 <label for="username">نام کاربری</label>
 

@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-
-
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -15,22 +13,17 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-
     public function index()
     {
-        if (!Gate::allows('view-admin-dashboard')){
-            abort(403,"شما مجوز دسترسی به این امکان را ندارید");
-        }
+        Gate::authorize('view-admin-dashboard');
+
         $users = User::with(['roles', 'permissions'])->get();
         $roles = Role::with('permissions')->get();
         $permissions = Permission::all();
-//روش 1
 
-        $users_count = User::whereHas('roles',function ($q){
-            $q->where('name' , 'Specialist');
+        $users_count = User::whereHas('roles', function ($q) {
+            $q->where('name', 'Specialist');
         })->count();
-
-        //روش 2
 
         $company_count = User::role('CompanyAdmin')->count();
 
@@ -39,26 +32,34 @@ class DashboardController extends Controller
             'roles',
             'permissions',
             'users_count',
-            'company_count',
+            'company_count'
         ));
     }
-
 
     public function usersIndex()
     {
         Gate::authorize('view-admin-dashboard');
-        $users = User::with('roles')->latest()->get();
+
+        $users = User::with([
+            'roles',
+            'specialistProfile',
+            'companyProfile',
+        ])
+            ->latest()
+            ->get();
+
         $roles = Role::where('guard_name', 'web')
             ->select('name', 'display_name')
             ->orderBy('name')
             ->get();
-        return view('admin.users', compact('users', 'roles'));
 
+        return view('admin.users', compact('users', 'roles'));
     }
 
     public function rolesIndex()
     {
         Gate::authorize('view-admin-dashboard');
+
         return view('admin.roles');
     }
 
@@ -75,59 +76,64 @@ class DashboardController extends Controller
 
     public function opportunitiesIndex()
     {
-        Gate::authorize('view-admin-dashboard');
         return view('admin.opportunities');
     }
 
     public function applicationsIndex()
     {
-        Gate::authorize('view-admin-dashboard');
         return view('admin.applications');
     }
+
     public function skillsIndex()
     {
-        Gate::authorize('view-admin-dashboard');
         return view('admin.skills');
     }
+
     public function supportIndex()
     {
-        Gate::authorize('view-admin-dashboard');
         return view('admin.support');
     }
+
     public function notificationsIndex()
     {
-        Gate::authorize('view-admin-dashboard');
         return view('admin.notifications');
     }
+
     public function reportsIndex()
     {
         Gate::authorize('view-admin-dashboard');
+
         return view('admin.reports');
     }
+
     public function settingsIndex()
     {
         Gate::authorize('view-admin-dashboard');
+
         return view('admin.settings');
     }
+
     public function profileIndex()
     {
         Gate::authorize('view-admin-dashboard');
+
         return view('admin.profile');
     }
 
-
-
-
-
     public function assignRole($userId, $role)
     {
+        Gate::authorize('view-admin-dashboard');
+
         $user = User::findOrFail($userId);
         $user->assignRole($role);
+
         return 'Role assigned successfully';
     }
 
-    public function updateRole(Request $request , $userId)
+    public function updateRole(Request $request, $userId)
     {
+        Gate::authorize('view-admin-dashboard');
+
         $user = User::findOrFail($userId);
 
         $request->validate([
@@ -137,15 +143,18 @@ class DashboardController extends Controller
         $role = Role::findOrFail($request->role);
 
         $user->syncRoles($role);
+
         return back()->with('success', 'نقش کاربر با موفقیت تغییر کرد.');
     }
 
     public function fetchRole($role)
     {
-        $user_roles = User::role($role)->get();
-        return($user_roles);
-    }
+        Gate::authorize('view-admin-dashboard');
 
+        $user_roles = User::role($role)->get();
+
+        return $user_roles;
+    }
 
     public function createRole(Request $request)
     {
@@ -159,8 +168,7 @@ class DashboardController extends Controller
                 'string',
                 'max:255',
                 'regex:/^[a-zA-Z][a-zA-Z0-9_-]*$/',
-                Rule::unique('roles', 'name')
-                    ->where('guard_name', 'web'),
+                Rule::unique('roles', 'name')->where('guard_name', 'web'),
             ],
 
             'permissions' => ['required', 'array', 'min:1'],
@@ -203,13 +211,15 @@ class DashboardController extends Controller
 
     public function addPermission(Request $request)
     {
+        Gate::authorize('view-admin-dashboard');
+
         $permission = Permission::create([
             'name' => $request->create_role,
-            'guard' => 'web'
+            'guard_name' => 'web'
         ]);
-        return 'permission'.$permission->name. 'added';
-    }
 
+        return 'permission' . $permission->name . 'added';
+    }
 
     public function update(Request $request, User $user)
     {
@@ -240,36 +250,28 @@ class DashboardController extends Controller
         $user->update([
             'first_name' => $validated['first_name'],
             'last_name' => $validated['last_name'],
-            'username' => $validated['username'],
             'phone' => $validated['phone'],
             'email' => $validated['email'],
         ]);
 
-        // تغییر نقش کاربر
         $user->syncRoles([$validated['role']]);
 
-        // دریافت نقش جدید همراه با نام فارسی
         $user->load('roles');
 
         $role = $user->roles->first();
 
         return response()->json([
             'message' => 'اطلاعات کاربر با موفقیت ویرایش شد.',
-
             'user' => [
                 'id' => $user->id,
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
                 'phone' => $user->phone,
                 'email' => $user->email,
-                'username' => $user->username,
-
                 'role' => $role?->name,
                 'role_display_name' => $role?->display_name,
-
                 'date' => $user->created_at->format('Y/m/d'),
                 'dateValue' => $user->created_at->timestamp,
-
                 'is_active' => $user->is_active,
             ],
         ]);
@@ -291,7 +293,6 @@ class DashboardController extends Controller
             'message' => 'کاربر با موفقیت حذف شد.'
         ]);
     }
-
 
     public function deleteRole(Role $role)
     {
@@ -320,33 +321,42 @@ class DashboardController extends Controller
             'phone' => ['required', 'string', 'unique:users,phone'],
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
-            'role' => ['required', 'exists:roles,name,guard_name,web'],
+
+            'role' => [
+                'required',
+                Rule::exists('roles', 'name')->where('guard_name', 'web'),
+            ],
         ]);
 
         $user = User::create([
             'first_name' => $validated['first_name'],
             'last_name' => $validated['last_name'],
-            'name' => $validated['first_name'] . ' ' . $validated['last_name'],
             'phone' => $validated['phone'],
             'email' => $validated['email'],
+            'username' => $validated['phone'],
             'password' => $validated['password'],
         ]);
 
+        $user->assignRole($validated['role']);
+
+        $user->load('roles');
+
+        $role = $user->roles->first();
+
         return response()->json([
             'message' => 'کاربر با موفقیت ایجاد شد.',
-
             'user' => [
                 'id' => $user->id,
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
-                'name' => $user->name,
                 'phone' => $user->phone,
                 'email' => $user->email,
-                'username' => $user->username,
-                'role' => $user->getRoleNames()->first(),
+                'role' => $role?->name,
+                'role_display_name' => $role?->display_name,
                 'date' => $user->created_at->format('Y/m/d'),
                 'dateValue' => $user->created_at->timestamp,
                 'status' => 'success',
+                'is_active' => $user->is_active,
             ],
         ], 201);
     }

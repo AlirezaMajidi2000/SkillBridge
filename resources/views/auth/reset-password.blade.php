@@ -75,13 +75,17 @@
                         <i class="fa-light fa-lock"></i>
 
                         <input
+                            id="password"
                             type="password"
                             name="password"
                             placeholder="رمز عبور جدید را وارد کنید"
                             required
                         >
+                        <button type="button" class="toggle_password" id="togglePassword" aria-label="نمایش رمز عبور">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
                     </div>
-
+                    <p id="passwordHint"></p>
                 </div>
 
                 <div class="form-group">
@@ -92,13 +96,17 @@
                         <i class="fa-light fa-lock-keyhole"></i>
 
                         <input
+                            id="password-confirm"
                             type="password"
                             name="password_confirmation"
                             placeholder="رمز عبور جدید را تکرار کنید"
                             required
                         >
+                        <button type="button" class="toggle_password" id="togglePasswordConfirm" aria-label="نمایش رمز عبور">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
                     </div>
-
+                    <p id="passwordHintConfirm"></p>
                 </div>
 
                 <button type="submit" class="submit-btn">
@@ -112,5 +120,7 @@
 
     </main>
 
+    <script src="{{asset('assets/js/archive.js')}}"></script>
+    <script src="{{asset('assets/js/resetpassword.js')}}"></script>
 </body>
 </html>

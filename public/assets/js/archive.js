@@ -4,7 +4,12 @@ const regexPatterns = {
     username: /^[a-zA-Z][a-zA-Z0-9_]{3,19}$/,
     phone: /^09\d{9}$/,
     email: /^[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-    password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#-_]{8,64}$/
+    password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[-A-Za-z\d@$!%*?&#_]{8,64}$/,
+
+    offeringName: /^[\s\S]{2,150}$/,
+    offeringDescription: /^[\s\S]{0,500}$/,
+    teamSize: /^[0-9۰-۹٠-٩]{1,6}$/,
+    capabilities: /^[\s\S]{0,2000}$/
 };
 
 function validateInput(value, pattern) {

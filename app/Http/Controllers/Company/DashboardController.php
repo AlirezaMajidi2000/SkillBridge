@@ -10,6 +10,6 @@ class DashboardController extends Controller
 
     public function index()
     {
-        return view('company.dashboard');
+        return redirect()->route('admin.opportunities');
     }
 }

@@ -8,6 +8,9 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Models\SpecialistProfile;
+use App\Models\CompanyProfile;
 
 class User extends Authenticatable
 {
@@ -50,5 +53,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function specialistProfile(): HasOne
+    {
+        return $this->hasOne(SpecialistProfile::class, 'user_id');
+    }
+
+    public function companyProfile(): HasOne
+    {
+        return $this->hasOne(CompanyProfile::class, 'user_id');
     }
 }

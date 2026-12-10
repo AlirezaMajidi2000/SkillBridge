@@ -40,3 +40,4 @@ password.addEventListener('input', function () {
 });
 
 togglePasswordVisibility(togglePassword, password);
+

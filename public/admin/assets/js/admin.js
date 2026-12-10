@@ -82,7 +82,7 @@ new Chart (myChart2 , {
     },
 })
 
-// datatable 
+// datatable
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -376,7 +376,7 @@ document.addEventListener('DOMContentLoaded', function () {
         user.statusClass = statuses[newStatus].statusClass;
 
     });
-    
+
     tbody.addEventListener('click', function (event) {
 
         const button = event.target.closest('[data-action]');
@@ -394,7 +394,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // نمایش
         if (action === 'view') {
-            alert(`نام: ${user.name}\nحوزه فعالیت: ${user.field}\nوضعیت: ${user.status}`);
+            window.location.href = `${window.adminUserProfileUrl}/${userId}/specialist-profile`;
         }
 
         // ویرایش

@@ -13,7 +13,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
-
+use Laravel\Fortify\Contracts\RegisterResponse;
 class FortifyServiceProvider extends ServiceProvider
 {
     /**
@@ -21,7 +21,24 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(RegisterResponse::class, function () {
+            return new class implements RegisterResponse {
+                public function toResponse($request)
+                {
+                    $user = $request->user();
+
+                    if ($user->hasRole('Specialist')) {
+                        return redirect()->route('specialist.profile.step1');
+                    }
+
+                    if ($user->hasRole('CompanyAdmin')) {
+                        return redirect()->route('company.profile.step1');
+                    }
+
+                    abort(403);
+                }
+            };
+        });
     }
 
     /**
