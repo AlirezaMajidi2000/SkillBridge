@@ -360,6 +360,7 @@ body {
 .section-title {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 12px;
     margin-bottom: 21px;
     min-width: 0;
@@ -519,13 +520,13 @@ body {
 }
 
 .choice {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    font-size: 11px;
-    line-height: 1.7;
-    cursor: pointer;
-    min-width: 0;
+    display: flex!important;
+    align-items: flex-start!important;
+    gap: 9px!important;
+    font-size: 11px!important;
+    line-height: 1.7!important;
+    cursor: pointer!important;
+    min-width: 0!important;
 }
 
 .choice input {
@@ -551,7 +552,7 @@ body {
 ============================== */
 
 .upload-box {
-    display: flex;
+    display: flex!important;
     align-items: center;
     gap: 12px;
     border: 1px dashed #b9d2c8;
@@ -658,6 +659,8 @@ body {
     border-radius: 12px;
     background: var(--white);
     -webkit-overflow-scrolling: touch;
+    max-height: 300px;
+    overflow-y: auto;
 }
 
 .experience-table {
@@ -713,6 +716,11 @@ body {
     font-weight: 700;
     text-align: center;
 }
+
+.row-number{
+    margin-bottom: 20px;
+}
+
 
 /* Table Inputs */
 
@@ -770,6 +778,7 @@ body {
     font-size: 15px;
     cursor: pointer;
     transition: all 0.2s ease;
+    margin-bottom: 20px;
 }
 
 .delete-experience-btn:hover {

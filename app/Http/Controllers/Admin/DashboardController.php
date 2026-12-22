@@ -10,6 +10,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use App\Services\SpecialistMatchingService;
 
 class DashboardController extends Controller
 {
@@ -79,8 +80,22 @@ class DashboardController extends Controller
         return view('admin.opportunities');
     }
 
-    public function applicationsIndex()
+
+    public function applicationsIndex(SpecialistMatchingService $matchingService)
     {
+        if (auth()->user()->hasRole('CompanyAdmin')) {
+            $company = auth()->user()->companyProfile;
+
+            $specialists = $company
+                ? $matchingService->matchForCompany($company)
+                : collect();
+
+            return view('company.applications', compact(
+                'company',
+                'specialists'
+            ));
+        }
+
         return view('admin.applications');
     }
 

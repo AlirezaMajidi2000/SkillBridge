@@ -1,32 +1,3 @@
-
-/* =========================================
-   01. Fonts
-========================================= */
-
-@font-face {
-    font-family: 'IRANYekan';
-    src: url('../assets/fonts/IRANYekanX Pro/IRANYekanX-Regular.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'YekanBakh';
-    src: url('../fonts/Yekan Bakh Variable/YekanBakh-VF.ttf') format('truetype');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-}
-
-.font-IRANYekan {
-    font-family: 'IRANYekan', sans-serif;
-}
-
-.font-YekanBakh {
-    font-family: 'YekanBakh', sans-serif;
-}
-
 /* =========================================
    02. Root & Reset
 ========================================= */
@@ -51,7 +22,7 @@
     --orange-soft: #fff3e5;
 
     --shadow: 0 8px 24px rgba(20, 67, 55, 0.055);
-    --radius: 16px;
+    --radius: 13px;
 }
 
 * {
@@ -141,7 +112,7 @@ img {
     width: 42px;
     height: 42px;
     flex: none;
-    border-radius: 13px;
+    border-radius: var(--radius);
     background: linear-gradient(145deg, var(--primary), var(--deep));
     color: #fff;
     display: grid;
@@ -175,7 +146,7 @@ img {
     gap: 11px;
     padding: 8px 10px;
     margin: 3px 0;
-    border-radius: 10px;
+    border-radius: var(--radius);
     color: #53665f;
     font-size: 15px;
     white-space: nowrap;
@@ -205,7 +176,7 @@ img {
     background: #fff2e3;
     color: var(--burnt);
     padding: 0 7px;
-    border-radius: 20px;
+    border-radius: var(--radius);
     font-size: 14px;
     font-weight: 700;
 }
@@ -213,7 +184,7 @@ img {
 .sidebar-bottom {
     margin-top: 25px;
     padding: 13px;
-    border-radius: 13px;
+    border-radius: var(--radius);
     background: var(--mint-soft);
     color: var(--deep);
     font-size: 15px;
@@ -252,7 +223,7 @@ img {
     width: 100%;
     border: 1px solid var(--border);
     background: #f8faf9;
-    border-radius: 10px;
+    border-radius: var(--radius);
     padding: 9px 38px 9px 12px;
     outline: none;
     font-size: 15px;
@@ -286,7 +257,7 @@ img {
     height: 36px;
     flex: none;
     border: 1px solid var(--border);
-    border-radius: 11px;
+    border-radius: var(--radius);
     display: grid;
     place-items: center;
     color: #65776f;
@@ -305,7 +276,7 @@ img {
     height: 7px;
     background: var(--orange);
     border: 1px solid #fff;
-    border-radius: 50%;
+    border-radius: var(--radius);
     top: 6px;
     right: 7px;
 }
@@ -322,7 +293,7 @@ img {
     width: 37px;
     height: 37px;
     flex: none;
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: var(--soft);
     color: var(--primary);
     display: grid;
@@ -392,7 +363,7 @@ img {
 
 .btn {
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--radius);
     padding: 9px 15px;
     font-size: 14px;
     font-weight: 700;
@@ -490,7 +461,7 @@ img {
     width: 42px;
     height: 42px;
     flex: none;
-    border-radius: 13px;
+    border-radius: var(--radius);
     background: var(--soft);
     display: grid;
     place-items: center;
@@ -508,7 +479,7 @@ img {
 
 .section-title {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     gap: 10px;
     margin-bottom: 13px;
@@ -543,7 +514,7 @@ img {
 
 .table-wrap::-webkit-scrollbar-thumb {
     background: #cbdad3;
-    border-radius: 10px;
+    border-radius: var(--radius);
 }
 
 .table-wrap::-webkit-scrollbar-track {
@@ -561,7 +532,7 @@ table {
 }
 
 th {
-    text-align: right;
+    text-align: center;
     color: #899891;
     font-size: 13px;
     font-weight: 600;
@@ -572,12 +543,11 @@ th {
 td {
     padding: 12px;
     border-bottom: 1px solid #edf2ef;
+    border-left: none;
     font-size: 14px;
     color: #43564e;
-}
-
-tbody tr:last-child td {
-    border-bottom: 0;
+    position: relative;
+    text-align: center;
 }
 
 td::before {
@@ -591,6 +561,10 @@ td::before {
     background: #edf2ef;
 }
 
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
 tbody tr:hover {
     background: #fbfdfc;
 }
@@ -602,20 +576,8 @@ tbody tr:hover {
 .person {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 9px;
-}
-
-.mini-avatar {
-    width: 31px;
-    height: 31px;
-    flex: none;
-    border-radius: 10px;
-    background: var(--mint-soft);
-    color: var(--deep);
-    display: grid;
-    place-items: center;
-    font-size: 14px;
-    font-weight: 800;
 }
 
 .person b {
@@ -639,7 +601,7 @@ tbody tr:hover {
     align-items: center;
     justify-content: center;
     padding: 3px 9px;
-    border-radius: 20px;
+    border-radius: var(--radius);
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
@@ -678,6 +640,7 @@ tbody tr:hover {
 .table-actions {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     white-space: nowrap;
 }
@@ -690,7 +653,7 @@ tbody tr:hover {
     height: 32px;
     flex: none;
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: var(--radius);
     padding: 0;
     background: transparent;
     cursor: pointer;
@@ -727,7 +690,7 @@ tbody tr:hover {
     font-weight: 600;
     padding: 6px 12px;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: var(--radius);
     cursor: pointer;
     outline: none;
     transition: 0.2s;
@@ -783,7 +746,7 @@ tbody tr:hover {
     width: 100%;
     min-width: 0;
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: var(--radius);
     background: #fff;
     padding: 9px 11px;
     outline: none;
@@ -828,7 +791,7 @@ tbody tr:hover {
 
 .notice {
     padding: 12px 14px;
-    border-radius: 11px;
+    border-radius: var(--radius);
     background: var(--mint-soft);
     color: var(--deep);
     font-size: 14px;
@@ -872,7 +835,7 @@ tbody tr:hover {
     flex: 1;
     min-width: 10px;
     background: linear-gradient(180deg, var(--mint), var(--primary));
-    border-radius: 7px 7px 2px 2px;
+    border-radius: var(--radius);
     position: relative;
 }
 
@@ -892,7 +855,7 @@ tbody tr:hover {
 
 .progress {
     height: 7px;
-    border-radius: 9px;
+    border-radius: var(--radius);
     background: #edf2ef;
     overflow: hidden;
 }
@@ -901,7 +864,7 @@ tbody tr:hover {
     display: block;
     height: 100%;
     background: var(--mint);
-    border-radius: 9px;
+    border-radius: var(--radius);
 }
 
 /* =========================================
@@ -923,7 +886,7 @@ tbody tr:hover {
     width: 9px;
     height: 9px;
     flex: none;
-    border-radius: 50%;
+    border-radius: var(--radius);
     background: var(--orange);
     margin-top: 7px;
 }
@@ -949,8 +912,9 @@ tbody tr:hover {
     padding: 20px;
 }
 
+
 /* =========================================
-   19. Login
+   19. Error Page - Glassmorphism
 ========================================= */
 
 .login-page {
@@ -958,44 +922,287 @@ tbody tr:hover {
     display: grid;
     place-items: center;
     padding: 20px;
-    background: linear-gradient(135deg, #eaf4f0, #f7faf8);
+
+    background:
+        linear-gradient(
+            rgba(13, 45, 43, 0.45),
+            rgba(13, 45, 43, 0.55)
+        ),
+        url("../assets/image/zagro-hub.jpg") center / cover no-repeat;
 }
+
+/* =========================================
+   Glass Card
+========================================= */
 
 .login-card {
     width: min(430px, 100%);
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 32px;
-    box-shadow: 0 20px 55px #174f5218;
+
+    background: rgba(255, 255, 255, 0.15);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+
+    padding: 38px 32px;
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+
+    text-align: center;
+    color: #fff;
 }
+
+/* =========================================
+   Brand
+========================================= */
 
 .login-card .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
     border: 0;
     padding: 0;
-    margin-bottom: 25px;
+    margin-bottom: 30px;
+
+    color: #fff;
 }
 
-.login-card h1 {
-    font-size: 27px;
+.login-card .brand-mark {
+    width: 43px;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    border-radius: 12px;
+
+    font-size: 23px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.login-card .brand strong {
+    display: block;
+    font-size: 17px;
+    color: #fff;
+}
+
+.login-card .brand small {
+    display: block;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+    margin-top: 3px;
+}
+
+/* =========================================
+   Error Header
+========================================= */
+
+.error-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 18px;
+}
+
+/* =========================================
+   Error Icon
+========================================= */
+
+.error-icon {
+    width: 68px;
+    height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 180, 119, 0.13);
+    border: 1px solid rgba(255, 180, 119, 0.35);
+
+    border-radius: 20px;
+
+    color: #ffb477;
+    font-size: 30px;
+}
+
+/* =========================================
+   Error Code
+========================================= */
+
+.error-code {
+    font-size: 70px;
+    font-weight: 900;
+    line-height: 1.2;
+
+    color: #ffb477;
+
+    text-shadow:
+        0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* =========================================
+   Error Content
+========================================= */
+
+.error-content {
+    margin-bottom: 22px;
+}
+
+.error-content h1 {
+    font-size: 23px;
+    font-weight: 800;
+
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+.error-content p {
+    font-size: 13px;
+    line-height: 2.1;
+
+    color: rgba(255, 255, 255, 0.82);
+
     margin: 0;
 }
 
-.login-card p {
-    font-size: 14px;
-    color: var(--muted);
-    margin: 4px 0 22px;
+/* =========================================
+   Help Section
+========================================= */
+
+.error-help {
+    text-align: right;
+
+    padding: 15px;
+
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+
+    border-radius: 13px;
+
+    margin-bottom: 22px;
 }
 
-.login-card .field {
-    margin: 13px 0;
+.help-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #ffb477;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    margin-bottom: 8px;
+}
+
+.help-title i {
+    font-size: 16px;
+}
+
+.error-help p {
+    font-size: 11px;
+    line-height: 2;
+
+    color: rgba(255, 255, 255, 0.78);
+
+    margin: 0;
+}
+
+/* =========================================
+   Action Button
+========================================= */
+
+.error-actions {
+    width: 100%;
 }
 
 .login-card .btn {
     width: 100%;
-    margin-top: 12px;
-    padding: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin-top: 0;
+    padding: 13px;
+
+    border-radius: 12px;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: all 0.25s ease;
 }
+
+.login-card .btn-primary {
+    background: var(--primary);
+    color: #fff;
+}
+
+.login-card .btn-primary:hover {
+    background: var(--primary-dark);
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.login-card .btn i {
+    font-size: 15px;
+    transition: transform 0.25s ease;
+}
+
+.login-card .btn:hover i {
+    transform: translateX(-4px);
+}
+
+/* =========================================
+   Responsive
+========================================= */
+
+@media (max-width: 500px) {
+
+    .login-page {
+        padding: 20px 15px;
+    }
+
+    .login-card {
+        padding: 32px 23px;
+        border-radius: 20px;
+    }
+
+    .error-code {
+        font-size: 62px;
+    }
+
+    .error-content h1 {
+        font-size: 20px;
+    }
+
+    .error-content p {
+        font-size: 12px;
+    }
+
+}
+
+
 
 /* =========================================
    20. DataTable
@@ -1019,7 +1226,7 @@ tbody tr:hover {
     display: flex;
     align-items: center;
     border: 1px solid #dce5e1;
-    border-radius: 8px;
+    border-radius: var(--radius);
     padding: 9px 12px;
     background: #fff;
     color: var(--deep);
@@ -1052,7 +1259,7 @@ tbody tr:hover {
     align-items: center;
     gap: 8px;
     border: 1px solid #dce5e1;
-    border-radius: 8px;
+    border-radius: var(--radius);
     padding: 8px 12px;
     background: #fff;
     color: var(--deep);
@@ -1109,9 +1316,193 @@ tbody tr:hover {
 
 .pagination-btn {
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: var(--radius);
     padding: 4px 10px;
 }
+
+
+/* ==========================
+   Admin Profile Dropdown
+========================== */
+
+.admin-dropdown {
+    position: relative;
+    display: inline-block;
+    direction: rtl;
+    z-index: 100;
+}
+
+.admin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    color: #18332d;
+    transition: all 0.25s ease;
+}
+
+.admin:hover,
+.admin[aria-expanded="true"] {
+    background: #eaf7f1;
+    border-color: #d5ebe1;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #20686c;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.admin-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.admin-info b {
+    font-size: 13px;
+    font-weight: 700;
+    color: #18332d;
+}
+
+.admin-info small {
+    font-size: 11px;
+    color: #71817b;
+}
+
+.dropdown-arrow {
+    margin-right: 8px;
+    font-size: 12px;
+    color: #71817b;
+    transition: transform 0.25s ease;
+}
+
+.admin[aria-expanded="true"] .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+
+.admin-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 220px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #e1eae6;
+    border-radius: 14px;
+    box-shadow: 0 10px 35px rgba(24, 51, 45, 0.12);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: all 0.2s ease;
+}
+
+.admin-menu.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.admin-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 10px;
+    border-radius: 9px;
+    color: #18332d;
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.admin-menu-item i {
+    width: 18px;
+    font-size: 16px;
+    color: #20686c;
+    text-align: center;
+}
+
+.admin-menu-item:hover {
+    background: #eaf7f1;
+    color: #005236;
+}
+
+.admin-menu-divider {
+    height: 1px;
+    margin: 5px 8px;
+    background: #e1eae6;
+}
+
+/* Logout */
+
+.admin-menu-item.logout-item {
+    color: #bc4f07;
+}
+
+.admin-menu-item.logout-item i {
+    color: #bc4f07;
+}
+
+.admin-menu-item.logout-item:hover {
+    background: #fff3e5;
+    color: #bc4f07;
+}
+
+/* Responsive */
+
+@media (max-width: 576px) {
+    .admin {
+        gap: 7px;
+        padding: 6px;
+    }
+
+    .avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+    }
+
+    .admin-info b {
+        font-size: 12px;
+    }
+
+    .admin-info small {
+        font-size: 10px;
+    }
+
+    .admin-menu {
+        width: 205px;
+    }
+}
+
+@media (max-width: 360px) {
+    .admin-info {
+        display: none;
+    }
+
+    .dropdown-arrow {
+        margin-right: 2px;
+    }
+}
+
 
 /* =========================================
    21. Tablet - 1100px
@@ -1371,7 +1762,7 @@ tbody tr:hover {
     .top-icon {
         width: 30px;
         height: 30px;
-        border-radius: 9px;
+        border-radius: var(--radius);
     }
 
     .avatar {
@@ -1397,7 +1788,7 @@ tbody tr:hover {
 
     .card {
         padding: 12px;
-        border-radius: 12px;
+        border-radius: var(--radius);
     }
 
     .stat strong {
@@ -1409,12 +1800,15 @@ tbody tr:hover {
     }
 
     .login-card {
-        padding: 24px 18px;
-        border-radius: 17px;
+        padding: 30px 22px;
+    }
+
+    .login-card > div:nth-child(2) {
+        font-size: 65px !important;
     }
 
     .login-card h1 {
-        font-size: 23px;
+        font-size: 22px;
     }
 
     .chart {
@@ -1496,7 +1890,7 @@ tbody tr:hover {
     justify-content: center;
 
     border: none;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--primary);
 
@@ -1549,7 +1943,7 @@ tbody tr:hover {
     .show_modal {
         width: calc(100% - 24px);
         max-height: 90vh;
-        border-radius: 14px;
+        border-radius: var(--radius);
     }
 
     .modal-header {
@@ -1653,7 +2047,7 @@ tbody tr:hover {
     justify-content: center;
 
     border: none;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--primary);
 
@@ -1692,7 +2086,7 @@ tbody tr:hover {
     padding: 0 13px;
 
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
     outline: none;
 
     background: var(--bg);
@@ -1734,7 +2128,7 @@ tbody tr:hover {
     padding: 0 18px;
 
     border: none;
-    border-radius: 9px;
+    border-radius: var(--radius);
 
     font-family: inherit;
     font-size: 13px;
@@ -1770,7 +2164,7 @@ tbody tr:hover {
 
     .edit-modal-content {
         max-height: 94vh;
-        border-radius: 13px;
+        border-radius: var(--radius);
     }
 
     .edit-modal-header {
@@ -1866,7 +2260,7 @@ tbody tr:hover {
     background: var(--orange-soft);
     color: var(--burnt);
 
-    border-radius: 50%;
+    border-radius: var(--radius);
     font-size: 25px;
 }
 
@@ -1901,7 +2295,7 @@ tbody tr:hover {
     justify-content: center;
 
     border: none;
-    border-radius: 9px;
+    border-radius: var(--radius);
 
     background: var(--bg);
     color: var(--muted);
@@ -1929,7 +2323,7 @@ tbody tr:hover {
 
     background: var(--soft);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
 
     color: var(--primary);
     font-size: 14px;
@@ -1962,7 +2356,7 @@ tbody tr:hover {
     gap: 8px;
 
     border: none;
-    border-radius: 9px;
+    border-radius: var(--radius);
 
     font-family: inherit;
     font-size: 13px;
@@ -1999,7 +2393,7 @@ tbody tr:hover {
     .delete-modal-content {
         max-width: 100%;
         padding: 24px 18px 18px;
-        border-radius: 14px;
+        border-radius: var(--radius);
     }
 
     .delete-modal-header h3 {
@@ -2009,9 +2403,7 @@ tbody tr:hover {
     .delete-modal-actions button {
         font-size: 12px;
     }
-
 }
-
 
 /* toast alert  */
 
@@ -2237,187 +2629,97 @@ tbody tr:hover {
 
 /* toast alert  */
 
-/* ==========================
-   Admin Profile Dropdown
-========================== */
+/* specialist forms */
 
-.admin-dropdown {
-    position: relative;
-    display: inline-block;
-    direction: rtl;
-    z-index: 100;
+.specialist-form-1,
+.specialist-form-2,
+.specialist-form-3,
+.company-form-1,
+.company-form-2,
+.company-form-3,
+.company-form-4 {
+    padding: 30px;
+    will-change: opacity, transform;
 }
 
-.admin {
+/* نمایش و مخفی‌سازی فرم‌ها */
+
+.show {
+    display: block;
+}
+
+.hidden {
+    display: none;
+}
+
+/* پشتیبانی از کاهش حرکت */
+
+@media (prefers-reduced-motion: reduce) {
+    .specialist-form-1,
+    .specialist-form-2,
+    .specialist-form-3 {
+        will-change: auto;
+    }
+}
+
+.step-button-1 , .step-button-2 , .step-button-3 , .step-button-4{
+    border: none;
+    background-color: transparent;
+}
+
+.edit_information{
+    grid-column: 1/3;
+}
+
+.admin_information{
+    grid-column: 1/2;
+}
+
+.security_information{
+    grid-column: 2/3;
+}
+
+.password-wrapper {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    background: transparent;
-    cursor: pointer;
-    font-family: inherit;
-    color: #18332d;
-    transition: all 0.25s ease;
 }
 
-.admin:hover,
-.admin[aria-expanded="true"] {
-    background: #eaf7f1;
-    border-color: #d5ebe1;
+.password-wrapper input {
+    width: 100%;
+    padding-left: 45px;
 }
 
-.avatar {
-    width: 42px;
-    height: 42px;
+.toggle-password {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: #20686c;
-    color: #fff;
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
     font-size: 17px;
-    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.2s ease;
 }
 
-.admin-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    white-space: nowrap;
+.toggle-password:hover {
+    color: var(--primary);
 }
 
-.admin-info b {
-    font-size: 13px;
-    font-weight: 700;
-    color: #18332d;
+.toggle-password:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
 }
 
-.admin-info small {
-    font-size: 11px;
-    color: #71817b;
-}
+/* ////////////////////////////// */
 
-.dropdown-arrow {
-    margin-right: 8px;
-    font-size: 12px;
-    color: #71817b;
-    transition: transform 0.25s ease;
-}
 
-.admin[aria-expanded="true"] .dropdown-arrow {
-    transform: rotate(180deg);
-}
-
-/* Dropdown Menu */
-
-.admin-menu {
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 0;
-    width: 220px;
-    padding: 8px;
-    background: #fff;
-    border: 1px solid #e1eae6;
-    border-radius: 14px;
-    box-shadow: 0 10px 35px rgba(24, 51, 45, 0.12);
-
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px);
-    transition: all 0.2s ease;
-}
-
-.admin-menu.active {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-.admin-menu-item {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 12px 10px;
-    border-radius: 9px;
-    color: #18332d;
-    font-size: 13px;
-    text-decoration: none;
-    transition: all 0.2s ease;
-}
-
-.admin-menu-item i {
-    width: 18px;
-    font-size: 16px;
-    color: #20686c;
-    text-align: center;
-}
-
-.admin-menu-item:hover {
-    background: #eaf7f1;
-    color: #005236;
-}
-
-.admin-menu-divider {
-    height: 1px;
-    margin: 5px 8px;
-    background: #e1eae6;
-}
-
-/* Logout */
-
-.admin-menu-item.logout-item {
-    color: #bc4f07;
-}
-
-.admin-menu-item.logout-item i {
-    color: #bc4f07;
-}
-
-.admin-menu-item.logout-item:hover {
-    background: #fff3e5;
-    color: #bc4f07;
-}
-
-/* Responsive */
-
-@media (max-width: 576px) {
-    .admin {
-        gap: 7px;
-        padding: 6px;
-    }
-
-    .avatar {
-        width: 38px;
-        height: 38px;
-        font-size: 15px;
-    }
-
-    .admin-info b {
-        font-size: 12px;
-    }
-
-    .admin-info small {
-        font-size: 10px;
-    }
-
-    .admin-menu {
-        width: 205px;
-    }
-}
-
-@media (max-width: 360px) {
-    .admin-info {
-        display: none;
-    }
-
-    .dropdown-arrow {
-        margin-right: 2px;
-    }
-}
 
 /* ==============================
    Responsive Hamburger Menu
@@ -2507,7 +2809,7 @@ tbody tr:hover {
     .main {
         width: 100% !important;
         min-width: 0 !important;
-        margin-right: 0!important;
+        margin-right: 0 !important;
     }
 }
 
@@ -2525,92 +2827,1570 @@ tbody tr:hover {
     .top-actions {
         gap: 8px !important;
     }
+
 }
 
-/* specialist forms */
+/* ///////////////////////////////////////////// */
 
-.specialist-form-1,
-.specialist-form-2,
-.specialist-form-3,
-.company-form-1,
-.company-form-2,
-.company-form-3,
-.company-form-4 {
-    padding: 30px;
-    will-change: opacity, transform;
+
+/* =========================================
+   01. Dropdown Base
+========================================= */
+
+.top-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
 }
 
-/* نمایش و مخفی‌سازی فرم‌ها */
-
-.show {
-    display: block;
-}
-
-.hidden {
-    display: none;
-}
-
-/* پشتیبانی از کاهش حرکت */
-
-@media (prefers-reduced-motion: reduce) {
-    .specialist-form-1,
-    .specialist-form-2,
-    .specialist-form-3 {
-        will-change: auto;
-    }
-}
-
-.step-button-1 , .step-button-2 , .step-button-3 , .step-button-4{
-    border: none;
-    background-color: transparent;
-}
-
-.edit_information{
-    grid-column: 1/3;
-}
-
-.admin_information{
-    grid-column: 1/2;
-}
-
-.security_information{
-    grid-column: 2/3;
-}
-
-.password-wrapper {
+.top-dropdown .dropdown-trigger {
     position: relative;
     display: flex;
     align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
 
-.password-wrapper input {
-    width: 100%;
-    padding-left: 45px;
-}
-
-.toggle-password {
+.top-dropdown .dropdown-menu {
     position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
+    top: calc(100% + 14px);
+    left: 0;
+    width: 360px;
+    background: #fff;
+    border: 1px solid #e8eeeb;
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0, 40, 35, 0.13);
+    z-index: 1000;
+    overflow: hidden;
+    animation: dropdownFade .2s ease;
+}
+
+.top-dropdown .dropdown-menu[hidden] {
+    display: none !important;
+}
+
+@keyframes dropdownFade {
+    from {
+        opacity: 0;
+        transform: translateY(-7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   02. Notifications Header
+========================================= */
+
+.notifications-menu {
+    width: 380px !important;
+}
+
+.dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid #edf1ef;
+}
+
+.dropdown-header h3,
+.support-header h3 {
+    margin: 0 0 6px;
+    color: #005236;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.dropdown-header > i {
+    font-size: 21px;
+    color: #20686c;
+}
+
+.notification-count {
+    color: #84938c;
+    font-size: 11px;
+}
+
+.notification-count span {
+    color: #20686c;
+    font-weight: 700;
+}
+
+/* =========================================
+   03. Notification Items
+========================================= */
+
+.notification-list {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 17px;
+    text-decoration: none;
+    color: inherit;
+    border-bottom: 1px solid #f0f3f1;
+    transition: background .2s ease;
+}
+
+.notification-item:hover {
+    background: #f5f9f7;
+}
+
+.notification-item.unread {
+    background: #f2f8f5;
+}
+
+.notification-item.unread:hover {
+    background: #eaf4ef;
+}
+
+.notification-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 5px;
+    border-radius: 11px;
+    font-size: 16px;
+}
+
+.notification-icon.company {
+    color: #20686c;
+    background: #e7f2f0;
+}
+
+.notification-icon.meeting {
+    color: #bc4f07;
+    background: #fff1e5;
+}
+
+.notification-icon.user {
+    color: #005236;
+    background: #e5f2eb;
+}
+
+.notification-icon.support {
+    color: #657f91;
+    background: #edf2f5;
+}
+
+.notification-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.notification-content strong {
+    color: #263b34;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.notification-content > span {
+    color: #718078;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.notification-content small {
+    color: #9aa69f;
+    font-size: 10px;
+}
+
+.unread-indicator {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #6bc4a6;
+}
+
+/* =========================================
+   04. Notifications Footer
+========================================= */
+
+.dropdown-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: #fff;
+}
+
+.mark-all-read {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
     border: none;
-    background: transparent;
-    color: var(--muted);
+    border-radius: 7px;
+    background: #eef6f2;
+    color: #20686c;
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.mark-all-read:hover {
+    background: #dceee5;
+}
+
+.view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #005236;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.view-all:hover {
+    color: #6bc4a6;
+}
+
+
+/* =========================================
+   Support Messages Dropdown
+========================================= */
+
+.support-menu {
+    width: 370px !important;
+}
+
+.support-dot {
+    display: none;
+}
+
+.support-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid #edf1ef;
+}
+
+.support-dropdown-header h3 {
+    margin: 0 0 6px;
+    color: #005236;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.support-dropdown-header span {
+    color: #84938c;
+    font-size: 11px;
+}
+
+.support-dropdown-header #supportUnreadCount {
+    color: #20686c;
+    font-weight: 700;
+}
+
+.support-dropdown-header > i {
+    color: #20686c;
+    font-size: 21px;
+}
+
+/* Message List */
+
+.support-message-list {
+    max-height: 330px;
+    overflow-y: auto;
+}
+
+.support-message-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 17px;
+    text-decoration: none;
+    color: inherit;
+    border-bottom: 1px solid #f0f3f1;
+    transition: background .2s ease;
+}
+
+.support-message-item:hover {
+    background: #f5f9f7;
+}
+
+.support-message-item.unread {
+    background: #f2f8f5;
+}
+
+.support-message-item.unread:hover {
+    background: #eaf4ef;
+}
+
+.support-avatar {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #e5f2eb;
+    color: #20686c;
+    font-size: 17px;
+}
+
+.support-message-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.support-message-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.support-message-top strong {
+    color: #263b34;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.support-message-top small {
+    flex-shrink: 0;
+    color: #9aa69f;
+    font-size: 10px;
+}
+
+.support-message-subject {
+    color: #20686c;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.support-message-preview {
+    color: #718078;
+    font-size: 11px;
+    line-height: 1.8;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.support-message-status {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #6bc4a6;
+}
+
+/* Empty State */
+
+.support-empty {
+    padding: 28px 15px;
+    text-align: center;
+}
+
+.support-empty i {
+    display: block;
+    margin-bottom: 10px;
+    color: #6bc4a6;
+    font-size: 27px;
+}
+
+.support-empty p {
+    margin: 0;
+    color: #84938c;
+    font-size: 12px;
+}
+
+/* Footer */
+
+.support-dropdown-footer {
+    padding: 14px 18px;
+    text-align: center;
+    border-top: 1px solid #edf1ef;
+    background: #fff;
+}
+
+.support-dropdown-footer a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #005236;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.support-dropdown-footer a:hover {
+    color: #6bc4a6;
+}
+
+/* Responsive */
+
+@media (max-width: 576px) {
+
+    .support-menu {
+        position: fixed;
+        top: 75px;
+        left: 12px;
+        right: 12px;
+        width: auto !important;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+
+    .support-message-list {
+        max-height: min(55vh, 330px);
+    }
+
+    .support-dropdown-header {
+        padding: 15px;
+    }
+
+    .support-message-item {
+        padding: 13px 14px;
+    }
+}
+
+
+/* =========================================
+   06. Responsive
+========================================= */
+
+@media (max-width: 576px) {
+
+    .top-dropdown .dropdown-menu {
+        position: fixed;
+        top: 75px;
+        left: 12px;
+        right: 12px;
+        width: auto !important;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+
+    .notification-list {
+        max-height: min(55vh, 350px);
+    }
+
+    .dropdown-header {
+        padding: 15px;
+    }
+
+    .notification-item {
+        padding: 13px 14px;
+    }
+
+    .dropdown-footer {
+        padding: 12px;
+    }
+
+    .mark-all-read {
+        font-size: 10px;
+    }
+
+    .view-all {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .dropdown-footer {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* /////////////////////////////// */
+
+
+/* =========================================
+   Interview Calendar
+========================================= */
+
+.interview-calendar-backdrop {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: min(460px, calc(100% - 32px));
+    max-width: 460px;
+
+    height: fit-content;
+    max-height: min(760px, calc(100dvh - 32px));
+
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+
+    background: #ffffff;
+    color: #18332d;
+
+    box-shadow: 0 20px 70px rgba(0, 40, 30, 0.22);
+
+    font-family: inherit;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+}
+
+.interview-calendar-backdrop::backdrop {
+    background: rgba(15, 35, 30, 0.48);
+    backdrop-filter: blur(3px);
+}
+
+/* =========================================
+   Calendar Header
+========================================= */
+
+.interview-calendar-header {
+    min-height: 76px;
+    padding: 20px 26px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    background: #20686c;
+    color: #ffffff;
+    box-sizing: border-box;
+}
+
+.interview-calendar-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.interview-calendar-company {
+    display: block;
+    margin-top: 6px;
+
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.interview-calendar-close {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 9px;
+
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+
     font-size: 17px;
     cursor: pointer;
-    transition: color 0.2s ease;
+    transition: 0.2s ease;
 }
 
-.toggle-password:hover {
-    color: var(--primary);
+.interview-calendar-close:hover {
+    background: rgba(255, 255, 255, 0.24);
 }
 
-.toggle-password:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-    border-radius: 4px;
+/* =========================================
+   Calendar Body
+========================================= */
+
+.interview-calendar-body {
+    padding: 24px 26px 26px;
+    box-sizing: border-box;
+}
+
+/* =========================================
+   Month Navigation
+========================================= */
+
+.interview-calendar-month {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 20px;
+}
+
+.interview-calendar-month-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: #18332d;
+}
+
+.interview-calendar-prev,
+.interview-calendar-next {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #e1eae6;
+    border-radius: 9px;
+
+    background: #ffffff;
+    color: #20686c;
+
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.interview-calendar-prev:hover,
+.interview-calendar-next:hover {
+    background: #eaf7f1;
+    border-color: #6bc4a6;
+}
+
+/* =========================================
+   Weekdays
+========================================= */
+
+.interview-calendar-weekdays,
+.interview-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.interview-calendar-weekdays {
+    margin-bottom: 8px;
+}
+
+.interview-calendar-weekday {
+    padding: 10px 0;
+
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #71817b;
+}
+
+/* =========================================
+   Calendar Days
+========================================= */
+
+.interview-calendar-day,
+.interview-calendar-empty {
+    width: 100%;
+    height: 43px;
+    box-sizing: border-box;
+}
+
+.interview-calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    background: transparent;
+    color: #18332d;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.interview-calendar-day:hover {
+    background: #eaf7f1;
+    border-color: #6bc4a6;
+}
+
+.interview-calendar-day.today {
+    border-color: #6bc4a6;
+    color: #20686c;
+    font-weight: 700;
+}
+
+.interview-calendar-day.selected {
+    background: #20686c;
+    border-color: #20686c;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.interview-calendar-day.selected:hover {
+    background: #174f52;
+}
+
+/* =========================================
+   Time Selection
+========================================= */
+
+.interview-calendar-time {
+    margin-top: 26px;
+    padding-top: 22px;
+
+    border-top: 1px solid #e1eae6;
+}
+
+.interview-calendar-time-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 15px;
+
+    color: #18332d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.interview-calendar-time-title i {
+    color: #20686c;
+    font-size: 15px;
+}
+
+.interview-calendar-time-fields {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+}
+
+.interview-calendar-time-field {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.interview-calendar-time-field label {
+    color: #71817b;
+    font-size: 11px;
+}
+
+.interview-calendar-time-field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+
+    border: 1px solid #e1eae6;
+    border-radius: 9px;
+    outline: none;
+
+    background: #f4f7f6;
+    color: #18332d;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.interview-calendar-time-field select:focus {
+    border-color: #6bc4a6;
+    background: #ffffff;
+}
+
+.interview-calendar-time-separator {
+    padding-bottom: 11px;
+
+    color: #20686c;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* =========================================
+   Selected Date
+========================================= */
+
+.interview-calendar-selected {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: 20px;
+    padding: 12px 14px;
+
+    border-radius: 10px;
+    background: #eaf7f1;
+
+    color: #20686c;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.interview-calendar-selected i {
+    font-size: 15px;
+}
+
+/* =========================================
+   Calendar Actions
+========================================= */
+
+.interview-calendar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 24px;
+}
+
+.interview-calendar-cancel,
+.interview-calendar-confirm {
+    min-height: 43px;
+    padding: 0 18px;
+
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.interview-calendar-cancel {
+    flex: 1;
+
+    border: 1px solid #e1eae6;
+    background: #ffffff;
+    color: #71817b;
+}
+
+.interview-calendar-cancel:hover {
+    background: #f4f7f6;
+}
+
+.interview-calendar-confirm {
+    flex: 1.5;
+
+    border: 1px solid #20686c;
+    background: #20686c;
+    color: #ffffff;
+}
+
+.interview-calendar-confirm:hover:not(:disabled) {
+    background: #174f52;
+    border-color: #174f52;
+}
+
+.interview-calendar-confirm:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   Responsive
+========================================= */
+
+@media (max-width: 576px) {
+    .interview-calendar-backdrop {
+        width: calc(100% - 28px);
+        max-height: calc(100dvh - 28px);
+        border-radius: 16px;
+    }
+
+    .interview-calendar-header {
+        min-height: 68px;
+        padding: 16px 18px;
+    }
+
+    .interview-calendar-body {
+        padding: 20px 16px;
+    }
+
+    .interview-calendar-day,
+    .interview-calendar-empty {
+        height: 40px;
+    }
+
+    .interview-calendar-weekdays,
+    .interview-calendar-grid {
+        gap: 3px;
+    }
+
+    .interview-calendar-actions {
+        gap: 8px;
+    }
+
+    .interview-calendar-cancel,
+    .interview-calendar-confirm {
+        padding: 0 10px;
+        font-size: 11px;
+    }
+}
+
+@media (max-height: 650px) {
+    .interview-calendar-backdrop {
+        max-height: calc(100dvh - 20px);
+    }
+
+    .interview-calendar-header {
+        min-height: 60px;
+        padding: 12px 20px;
+    }
+
+    .interview-calendar-body {
+        padding-top: 14px;
+        padding-bottom: 16px;
+    }
+
+    .interview-calendar-month {
+        margin-bottom: 12px;
+    }
+
+    .interview-calendar-day,
+    .interview-calendar-empty {
+        height: 34px;
+    }
+
+    .interview-calendar-time {
+        margin-top: 16px;
+        padding-top: 14px;
+    }
+
+    .interview-calendar-selected {
+        margin-top: 12px;
+        padding: 9px 12px;
+    }
+
+    .interview-calendar-actions {
+        margin-top: 14px;
+    }
+}
+
+
+/* =========================================
+   Datatable Pagination
+========================================= */
+
+.datatable-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.datatable-pagination button {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #e1eae6;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #71817b;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.datatable-pagination button:hover:not(:disabled):not(.active) {
+    background: #eaf7f1;
+    border-color: #6bc4a6;
+    color: #20686c;
+}
+
+.datatable-pagination button.active {
+    background: #20686c;
+    border-color: #20686c;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: default;
+}
+
+.datatable-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   Datatable Info
+========================================= */
+
+.datatable-info {
+    color: #71817b;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   Datatable Footer
+========================================= */
+
+.datatable-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+@media (max-width: 576px) {
+    .datatable-footer {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .datatable-pagination {
+        justify-content: center;
+    }
+}
+
+
+/* =========================================
+   Delete Application Modal
+========================================= */
+
+.delete-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 35, 30, 0.48);
+    backdrop-filter: blur(3px);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.delete-modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Modal Content */
+
+.delete-modal-content {
+    position: relative;
+
+    width: 100%;
+    max-width: 420px;
+
+    padding: 28px;
+
+    border-radius: 18px;
+    background: #ffffff;
+
+    box-shadow: 0 20px 60px rgba(0, 40, 30, 0.16);
+
+    transform: translateY(15px) scale(0.98);
+    transition: transform 0.2s ease;
+}
+
+.delete-modal.show .delete-modal-content {
+    transform: translateY(0) scale(1);
+}
+
+/* Delete Icon */
+
+.delete-modal-icon {
+    width: 54px;
+    height: 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 20px;
+
+    border-radius: 15px;
+
+    background: #fff3e5;
+    color: #bc4f07;
+
+    font-size: 22px;
+}
+
+/* Header */
+
+.delete-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    margin-bottom: 20px;
+}
+
+.delete-modal-header h3 {
+    margin: 0;
+
+    color: #18332d;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.delete-modal-close {
+    position: absolute;
+    left: 0;
+    top: 50%;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: translateY(-50%);
+
+    border: none;
+    border-radius: 8px;
+
+    background: #f4f7f6;
+    color: #71817b;
+
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.delete-modal-close:hover {
+    background: #e8f2f0;
+    color: #18332d;
+}
+
+/* Body */
+
+.delete-modal-body {
+    text-align: center;
+}
+
+.delete-modal-body p {
+    margin: 0 0 16px;
+
+    color: #71817b;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.delete-specialist-name {
+    padding: 13px 15px;
+    margin-bottom: 14px;
+
+    border: 1px solid #e1eae6;
+    border-radius: 10px;
+
+    background: #f4f7f6;
+    color: #18332d;
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.8;
+}
+
+.delete-warning {
+    display: block;
+
+    color: #bc4f07;
+    font-size: 11px;
+    line-height: 1.9;
+}
+
+/* Actions */
+
+.delete-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 26px;
+}
+
+.delete-cancel-btn,
+.delete-confirm-btn {
+    flex: 1;
+
+    min-height: 43px;
+    padding: 0 14px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.delete-cancel-btn {
+    border: 1px solid #e1eae6;
+    background: #ffffff;
+    color: #71817b;
+}
+
+.delete-cancel-btn:hover {
+    background: #f4f7f6;
+    color: #18332d;
+}
+
+.delete-confirm-btn {
+    border: 1px solid #bc4f07;
+    background: #bc4f07;
+    color: #ffffff;
+}
+
+.delete-confirm-btn:hover {
+    border-color: #963e05;
+    background: #963e05;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+    .delete-modal {
+        padding: 14px;
+    }
+
+    .delete-modal-content {
+        padding: 24px 18px;
+    }
+
+    .delete-modal-header h3 {
+        font-size: 15px;
+    }
+
+    .delete-modal-actions {
+        gap: 8px;
+    }
+
+    .delete-cancel-btn,
+    .delete-confirm-btn {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+}
+
+/* ///////////////////////// */
+
+
+/* =========================================
+   Interview Information Modal
+========================================= */
+
+.interview-info-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 35, 30, 0.48);
+    backdrop-filter: blur(3px);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.interview-info-modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Content */
+
+.interview-info-content {
+    position: relative;
+
+    width: 100%;
+    max-width: 420px;
+
+    padding: 28px;
+
+    border-radius: 18px;
+    background: #ffffff;
+
+    box-shadow: 0 20px 60px rgba(0, 40, 30, 0.16);
+
+    transform: translateY(15px) scale(0.98);
+    transition: transform 0.2s ease;
+}
+
+.interview-info-modal.show .interview-info-content {
+    transform: translateY(0) scale(1);
+}
+
+/* Icon */
+
+.interview-info-icon {
+    width: 54px;
+    height: 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 20px;
+
+    border-radius: 15px;
+
+    background: #eaf7f1;
+    color: #20686c;
+
+    font-size: 22px;
+}
+
+/* Header */
+
+.interview-info-header {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 20px;
+}
+
+.interview-info-header h3 {
+    margin: 0;
+
+    color: #18332d;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.interview-info-close {
+    position: absolute;
+    left: 0;
+    top: 50%;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: translateY(-50%);
+
+    border: none;
+    border-radius: 8px;
+
+    background: #f4f7f6;
+    color: #71817b;
+
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.interview-info-close:hover {
+    background: #e8f2f0;
+    color: #18332d;
+}
+
+/* Body */
+
+.interview-info-body {
+    text-align: center;
+}
+
+.interview-info-description {
+    margin: 0 0 16px;
+
+    color: #71817b;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.interview-info-company {
+    padding: 13px 15px;
+    margin-bottom: 16px;
+
+    border: 1px solid #e1eae6;
+    border-radius: 10px;
+
+    background: #f4f7f6;
+    color: #18332d;
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.8;
+}
+
+/* Interview Details */
+
+.interview-info-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.interview-info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    padding: 16px 10px;
+
+    border: 1px solid #e1eae6;
+    border-radius: 11px;
+
+    background: #ffffff;
+}
+
+.interview-info-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #71817b;
+    font-size: 11px;
+}
+
+.interview-info-label i {
+    color: #20686c;
+    font-size: 14px;
+}
+
+.interview-info-item strong {
+    color: #20686c;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* Pending State */
+
+.interview-info-pending {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 15px;
+
+    border: 1px solid #f5dfc9;
+    border-radius: 10px;
+
+    background: #fff3e5;
+    color: #bc4f07;
+
+    text-align: right;
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.interview-info-pending i {
+    margin-top: 3px;
+    flex-shrink: 0;
+    font-size: 15px;
+}
+
+/* Actions */
+
+.interview-info-actions {
+    margin-top: 24px;
+}
+
+.interview-info-confirm {
+    width: 100%;
+    min-height: 43px;
+    padding: 0 18px;
+
+    border: 1px solid #20686c;
+    border-radius: 9px;
+
+    background: #20686c;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.interview-info-confirm:hover {
+    border-color: #174f52;
+    background: #174f52;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+    .interview-info-modal {
+        padding: 14px;
+    }
+
+    .interview-info-content {
+        padding: 24px 18px;
+    }
+
+    .interview-info-header h3 {
+        font-size: 15px;
+    }
+
+    .interview-info-item {
+        padding: 14px 6px;
+    }
+
+    .interview-info-item strong {
+        font-size: 13px;
+    }
 }
