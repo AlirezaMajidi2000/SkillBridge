@@ -96,6 +96,12 @@ class DashboardController extends Controller
             ));
         }
 
+        if (auth()->user()->hasRole('Specialist')) {
+            return view('specialist.applications', [
+                'requests' => collect(),
+            ]);
+        }
+
         return view('admin.applications');
     }
 
