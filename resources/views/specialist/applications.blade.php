@@ -209,5 +209,5 @@
 @endpush
 
 @push('scripts')
-    <script src="{{ asset('admin/assets/js/applications-specialist.js') }}"></script>
+    <script src="{{ asset('assets/js/applications-specialist.js') }}"></script>
 @endpush
