@@ -66,7 +66,6 @@
                     <th>ردیف</th>
                     <th data-sort="company">شرکت</th>
                     <th data-sort="date">تاریخ ارسال</th>
-                    <th data-sort="status">وضعیت</th>
                     <th>عملیات</th>
                 </tr>
                 </thead>

@@ -1,25 +1,20 @@
-
+```php
 @extends('layouts.admin')
 
-@section('title', 'درخواست‌های همکاری')
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('admin/assets/css/modals.css') }}">
-@endpush
+@section('title', 'مدیریت درخواست‌ها | پنل مدیریت آژمان')
 
 @section('content')
 
     <div class="crumb">
-        آژمان / پنل شرکت / درخواست‌های همکاری
+        آژمان / پنل شرکت / مدیریت درخواست‌ها
     </div>
 
     <div class="page-head">
-
         <div>
-            <h1>درخواست‌های همکاری</h1>
-
+            <h1>مدیریت درخواست‌ها</h1>
             <p>
-                بررسی درخواست‌های متخصصان برای فرصت‌های همکاری شرکت.
+                بررسی درخواست‌های ارسالی متخصصان برای فرصت‌های
+                همکاری.
             </p>
         </div>
 
@@ -28,13 +23,11 @@
                 خروجی درخواست‌ها ＋
             </a>
         </div>
-
     </div>
 
     <div class="card">
 
         <div class="datatable-controls">
-
             <input
                 type="search"
                 class="datatable-search"
@@ -47,20 +40,15 @@
                 <option value="25">۲۵ ردیف</option>
                 <option value="50">۵۰ ردیف</option>
             </select>
-
         </div>
 
         <div class="table-wrap">
-
             <table class="applications-table">
-
                 <thead>
                 <tr>
-                    <th data-sort="name">متخصص</th>
-                    <th data-sort="title">عنوان فرصت</th>
-                    <th data-sort="company">شرکت</th>
+                    <th>ردیف</th>
+                    <th data-sort="specialty">تخصص</th>
                     <th data-sort="date">تاریخ ارسال</th>
-                    <th data-sort="status">وضعیت</th>
                     <th>عملیات</th>
                 </tr>
                 </thead>
@@ -68,9 +56,7 @@
                 <tbody>
                 {{-- ردیف‌ها توسط JavaScript ساخته می‌شوند --}}
                 </tbody>
-
             </table>
-
         </div>
 
         <div class="datatable-footer">
@@ -80,15 +66,13 @@
 
     </div>
 
-    <div
-        id="toast-container"
-        class="toast-container"
-        aria-live="polite"
-        aria-atomic="false"
-    ></div>
-
 @endsection
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('admin/assets/css/modals.css') }}">
+@endpush
 
 @push('scripts')
     <script src="{{ asset('admin/assets/js/applications.js') }}"></script>
 @endpush
+```
