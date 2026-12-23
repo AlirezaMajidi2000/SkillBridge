@@ -84,22 +84,36 @@ class DashboardController extends Controller
     public function applicationsIndex(SpecialistMatchingService $matchingService)
     {
         if (auth()->user()->hasRole('CompanyAdmin')) {
+
             $company = auth()->user()->companyProfile;
 
             $specialists = $company
                 ? $matchingService->matchForCompany($company)
                 : collect();
 
+            // دریافت درخواست‌های مصاحبه ثبت‌شده توسط همین شرکت
+            $specialists->load([
+                'specialistInterviewRequests' => function ($query) {
+                    $query->where('company_user_id', auth()->id())
+                        ->orderByDesc('scheduled_at');
+                }
+            ]);
+
             return view('company.applications', compact(
                 'company',
                 'specialists'
             ));
         }
-
         if (auth()->user()->hasRole('Specialist')) {
-            return view('specialist.applications', [
-                'requests' => collect(),
-            ]);
+
+            $requests = auth()->user()
+                ->specialistInterviewRequests()
+                ->whereNotNull('scheduled_at')
+                ->with('company.companyProfile')
+                ->orderByDesc('scheduled_at')
+                ->get();
+
+            return view('specialist.applications', compact('requests'));
         }
 
         return view('admin.applications');

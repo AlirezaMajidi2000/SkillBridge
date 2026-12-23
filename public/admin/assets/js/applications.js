@@ -1,218 +1,241 @@
-
 document.addEventListener("DOMContentLoaded", () => {
-    const tableBody = document.querySelector(".applications-table tbody");
+    const table = document.querySelector(".applications-table");
+    const tableBody = table?.querySelector("tbody");
+
     const searchInput = document.querySelector(".datatable-search");
     const limitSelect = document.querySelector(".datatable-limit");
     const infoElement = document.querySelector(".datatable-info");
     const paginationElement = document.querySelector(".datatable-pagination");
 
-    if (!tableBody) return;
+    if (!table || !tableBody) return;
 
     // =========================================
-    // 01. Sample Data
+    // 01. Initial Data
     // =========================================
 
-    let applications = [
-        {
-            id: 1,
-            company: "شرکت داده‌پردازان نوین",
-            specialty: "طراحی رابط کاربری",
-            date: "۱۴۰۵/۰۹/۲۸",
-            dateValue: new Date(2026, 11, 19).getTime(),
-            contact: "علی رضایی",
-            description: "درخواست همکاری برای بررسی و توسعه رابط کاربری محصول شرکت.",
-            interviewDate: "",
-            interviewTime: ""
-        },
-        {
-            id: 2,
-            company: "فناوری اطلاعات پارس",
-            specialty: "برنامه‌نویسی فرانت‌اند",
-            date: "۱۴۰۵/۰۹/۲۶",
-            dateValue: new Date(2026, 11, 17).getTime(),
-            contact: "محمد احمدی",
-            description: "درخواست جلسه برای بررسی توانمندی‌های متخصص فرانت‌اند.",
-            interviewDate: "",
-            interviewTime: ""
-        },
-        {
-            id: 3,
-            company: "گروه نرم‌افزاری آریا",
-            specialty: "طراحی تجربه کاربری",
-            date: "۱۴۰۵/۰۹/۲۴",
-            dateValue: new Date(2026, 11, 15).getTime(),
-            contact: "سارا محمدی",
-            description: "درخواست برگزاری جلسه برای بررسی تجربه کاربری محصول.",
-            interviewDate: "",
-            interviewTime: ""
-        },
-        {
-            id: 4,
-            company: "شرکت هوشمند گستر",
-            specialty: "توسعه وب",
-            date: "۱۴۰۵/۰۹/۲۲",
-            dateValue: new Date(2026, 11, 13).getTime(),
-            contact: "نگار کریمی",
-            description: "درخواست همکاری در زمینه توسعه و نگهداری وب‌سایت.",
-            interviewDate: "",
-            interviewTime: ""
-        },
-        {
-            id: 5,
-            company: "راهکارهای دیجیتال سپهر",
-            specialty: "برنامه‌نویسی JavaScript",
-            date: "۱۴۰۵/۰۹/۲۰",
-            dateValue: new Date(2026, 11, 11).getTime(),
-            contact: "امیر حسینی",
-            description: "درخواست جلسه برای بررسی پروژه‌های JavaScript شرکت.",
-            interviewDate: "",
-            interviewTime: ""
-        }
-    ];
+    let specialists = Array.isArray(window.companySuggestedSpecialists)
+        ? window.companySuggestedSpecialists
+        : [];
+
+    const storeUrl = table.dataset.storeUrl;
+
+    const csrfToken = document.querySelector(
+        'meta[name="csrf-token"]'
+    )?.content;
+
+    const specialtyLabels = {
+        MECHANICAL: "مهندسی مکانیک",
+        ELECTRICAL_ELECTRONICS: "مهندسی برق و الکترونیک",
+        COMPUTER_SOFTWARE: "مهندسی کامپیوتر و نرم‌افزار",
+        AI_DATA_SCIENCE: "هوش مصنوعی و علم داده",
+        MATERIALS_METALLURGY: "مواد و متالورژی",
+        CHEMICAL_PROCESS: "مهندسی شیمی و فرایند",
+        BIOTECHNOLOGY: "زیست‌فناوری",
+        MEDICAL_EQUIPMENT: "تجهیزات پزشکی",
+        ENERGY_ENVIRONMENT: "انرژی و محیط زیست",
+        ROBOTICS_CONTROL: "رباتیک و کنترل",
+        AGRI_FOOD: "کشاورزی و صنایع غذایی",
+        TECH_MANAGEMENT: "مدیریت فناوری",
+        INDUSTRIAL_DESIGN: "طراحی صنعتی",
+        OTHER: "سایر"
+    };
 
     let currentPage = 1;
     let rowsPerPage = Number(limitSelect?.value) || 5;
-    let sortField = "date";
-    let sortDirection = "desc";
+
+    let sortField = "name";
+    let sortDirection = "asc";
 
     const collator = new Intl.Collator("fa");
 
     // =========================================
-    // 02. Number Helpers
+    // 02. General Helpers
     // =========================================
 
     function toPersianNumber(value) {
-        return String(value).replace(/\d/g, digit => "۰۱۲۳۴۵۶۷۸۹"[digit]);
+        return String(value).replace(
+            /\d/g,
+            digit => "۰۱۲۳۴۵۶۷۸۹"[digit]
+        );
     }
 
     function toEnglishNumber(value) {
         return String(value)
-            .replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
-            .replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit));
+            .replace(/[۰-۹]/g, digit =>
+                "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)
+            )
+            .replace(/[٠-٩]/g, digit =>
+                "٠١٢٣٤٥٦٧٨٩".indexOf(digit)
+            );
     }
 
-    // =========================================
-    // 03. Table Rendering
-    // =========================================
+    function getSpecialtyLabel(specialty) {
+        return specialtyLabels[specialty] || specialty || "ثبت نشده";
+    }
 
-    function getFilteredApplications() {
-        const searchTerm = searchInput?.value.trim().toLowerCase() || "";
+    function getSpecialistName(specialist) {
+        return String(specialist.name || "بدون نام");
+    }
 
-        let filtered = applications.filter(application => {
+    function getFilteredSpecialists() {
+        const searchTerm = searchInput?.value
+            .trim()
+            .toLowerCase() || "";
+
+        let result = specialists.filter(specialist => {
             const searchableText = [
-                application.company,
-                application.specialty,
-                application.date,
-                application.contact
+                specialist.name,
+                specialist.specialty,
+                getSpecialtyLabel(specialist.specialty)
             ].join(" ").toLowerCase();
 
             return searchableText.includes(searchTerm);
         });
 
         if (sortField) {
-            filtered.sort((a, b) => {
-                let firstValue = a[sortField];
-                let secondValue = b[sortField];
+            result.sort((a, b) => {
+                let firstValue = a[sortField] || "";
+                let secondValue = b[sortField] || "";
 
-                if (sortField === "date") {
-                    firstValue = a.dateValue;
-                    secondValue = b.dateValue;
+                if (sortField === "specialty") {
+                    firstValue = getSpecialtyLabel(firstValue);
+                    secondValue = getSpecialtyLabel(secondValue);
                 }
 
-                let result;
+                const comparison = collator.compare(
+                    String(firstValue),
+                    String(secondValue)
+                );
 
-                if (typeof firstValue === "number") {
-                    result = firstValue - secondValue;
-                } else {
-                    result = collator.compare(
-                        String(firstValue || ""),
-                        String(secondValue || "")
-                    );
-                }
-
-                return sortDirection === "asc" ? result : -result;
+                return sortDirection === "asc"
+                    ? comparison
+                    : -comparison;
             });
         }
 
-        return filtered;
+        return result;
     }
 
-    function renderTable() {
-        const filteredApplications = getFilteredApplications();
+    // =========================================
+    // 03. Table Rendering
+    // =========================================
 
-        const totalItems = filteredApplications.length;
-        const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
+    function renderTable() {
+        const filteredSpecialists = getFilteredSpecialists();
+
+        const totalItems = filteredSpecialists.length;
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(totalItems / rowsPerPage)
+        );
 
         if (currentPage > totalPages) {
             currentPage = totalPages;
         }
 
         const startIndex = (currentPage - 1) * rowsPerPage;
-        const visibleApplications = filteredApplications.slice(
+
+        const visibleSpecialists = filteredSpecialists.slice(
             startIndex,
             startIndex + rowsPerPage
         );
 
         tableBody.innerHTML = "";
 
-        if (visibleApplications.length === 0) {
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="4" class="empty-table">
-                        درخواستی برای نمایش وجود ندارد.
-                    </td>
-                </tr>
-            `;
-        } else {
-            visibleApplications.forEach((application, index) => {
-                const rowNumber = startIndex + index + 1;
+        if (visibleSpecialists.length === 0) {
+            const row = document.createElement("tr");
 
+            row.innerHTML = `
+                <td colspan="4" class="empty-table">
+                    متخصص پیشنهادی برای نمایش وجود ندارد.
+                </td>
+            `;
+
+            tableBody.appendChild(row);
+        } else {
+            visibleSpecialists.forEach((specialist, index) => {
                 const row = document.createElement("tr");
 
-                row.innerHTML = `
-                    <td>${toPersianNumber(rowNumber)}</td>
+                const rowNumber = startIndex + index + 1;
 
-                    <td>${application.specialty}</td>
+                const numberCell = document.createElement("td");
+                numberCell.textContent = toPersianNumber(rowNumber);
 
-                    <td>${application.date}</td>
+                const nameCell = document.createElement("td");
+                nameCell.textContent = getSpecialistName(specialist);
 
-                    <td>
-                        <div class="actions">
-                            <button
-                                type="button"
-                                class="action"
-                                data-action="view"
-                                data-id="${application.id}"
-                                title="مشاهده درخواست"
-                                aria-label="مشاهده درخواست"
-                            >
-                                <i class="fa-light fa-eye"></i>
-                            </button>
+                const specialtyCell = document.createElement("td");
+                specialtyCell.textContent = getSpecialtyLabel(
+                    specialist.specialty
+                );
 
-                            <button
-                                type="button"
-                                class="action"
-                                data-action="schedule"
-                                data-id="${application.id}"
-                                title="تعیین زمان مصاحبه"
-                                aria-label="تعیین زمان مصاحبه"
-                            >
-                                <i class="fa-light fa-calendar-clock"></i>
-                            </button>
+                const actionsCell = document.createElement("td");
 
-                            <button
-                                type="button"
-                                class="action"
-                                data-action="delete"
-                                data-id="${application.id}"
-                                title="حذف درخواست"
-                                aria-label="حذف درخواست"
-                            >
-                                <i class="fa-light fa-trash-can"></i>
-                            </button>
-                        </div>
-                    </td>
+                const actions = document.createElement("div");
+                actions.className = "actions";
+
+                // View button
+                const viewButton = document.createElement("button");
+
+                viewButton.type = "button";
+                viewButton.className = "action";
+                viewButton.dataset.action = "view";
+                viewButton.dataset.id = specialist.id;
+                viewButton.title = "مشاهده متخصص";
+                viewButton.setAttribute(
+                    "aria-label",
+                    "مشاهده متخصص"
+                );
+
+                viewButton.innerHTML = `
+                    <i class="fa-light fa-eye"></i>
                 `;
+
+                // Schedule button
+                const scheduleButton = document.createElement("button");
+
+                scheduleButton.type = "button";
+                scheduleButton.className = "action";
+                scheduleButton.dataset.action = "schedule";
+                scheduleButton.dataset.id = specialist.id;
+                scheduleButton.title = "تعیین زمان مصاحبه";
+                scheduleButton.setAttribute(
+                    "aria-label",
+                    "تعیین زمان مصاحبه"
+                );
+
+                scheduleButton.innerHTML = `
+                    <i class="fa-light fa-calendar-clock"></i>
+                `;
+
+                // Remove button
+                const removeButton = document.createElement("button");
+
+                removeButton.type = "button";
+                removeButton.className = "action";
+                removeButton.dataset.action = "remove";
+                removeButton.dataset.id = specialist.id;
+                removeButton.title = "حذف از فهرست";
+                removeButton.setAttribute(
+                    "aria-label",
+                    "حذف از فهرست"
+                );
+
+                removeButton.innerHTML = `
+                    <i class="fa-light fa-trash"></i>
+                `;
+
+                actions.appendChild(viewButton);
+                actions.appendChild(scheduleButton);
+                actions.appendChild(removeButton);
+
+                actionsCell.appendChild(actions);
+
+                row.appendChild(numberCell);
+                row.appendChild(nameCell);
+                row.appendChild(specialtyCell);
+                row.appendChild(actionsCell);
 
                 tableBody.appendChild(row);
             });
@@ -232,16 +255,26 @@ document.addEventListener("DOMContentLoaded", () => {
             ? 0
             : (currentPage - 1) * rowsPerPage + 1;
 
-        const endItem = Math.min(currentPage * rowsPerPage, totalItems);
+        const endItem = Math.min(
+            currentPage * rowsPerPage,
+            totalItems
+        );
 
         infoElement.textContent =
-            `نمایش ${toPersianNumber(startItem)} تا ${toPersianNumber(endItem)} از ${toPersianNumber(totalItems)} درخواست`;
+            `نمایش ${toPersianNumber(startItem)} تا ` +
+            `${toPersianNumber(endItem)} از ` +
+            `${toPersianNumber(totalItems)} متخصص`;
 
         paginationElement.innerHTML = "";
 
         if (totalItems === 0) return;
 
-        function createPageButton(label, page, disabled = false, active = false) {
+        function createPageButton(
+            label,
+            page,
+            disabled = false,
+            active = false
+        ) {
             const button = document.createElement("button");
 
             button.type = "button";
@@ -294,7 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
         renderTable();
     });
 
-    document.querySelectorAll(".applications-table th[data-sort]").forEach(header => {
+    table.querySelectorAll("th[data-sort]").forEach(header => {
         header.style.cursor = "pointer";
 
         header.addEventListener("click", () => {
@@ -303,7 +336,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!field) return;
 
             if (sortField === field) {
-                sortDirection = sortDirection === "asc" ? "desc" : "asc";
+                sortDirection = sortDirection === "asc"
+                    ? "desc"
+                    : "asc";
             } else {
                 sortField = field;
                 sortDirection = "asc";
@@ -323,190 +358,111 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!actionButton) return;
 
-        const applicationId = Number(actionButton.dataset.id);
+        const specialistId = Number(actionButton.dataset.id);
         const action = actionButton.dataset.action;
 
-        const application = applications.find(
-            item => item.id === applicationId
+        const specialist = specialists.find(
+            item => Number(item.id) === specialistId
         );
 
-        if (!application) return;
+        if (!specialist) return;
 
         if (action === "view") {
-            showApplicationDetails(application);
+            showSpecialistDetails(specialist);
         }
 
         if (action === "schedule") {
-            openInterviewCalendar(application);
+            openInterviewCalendar(specialist);
         }
 
-        if (action === "delete") {
-            deleteApplication(applicationId);
+        if (action === "remove") {
+            removeSpecialistFromList(specialist);
         }
     });
 
-    function showApplicationDetails(application) {
-        const interviewInfo = application.interviewDate
-            ? `\nزمان مصاحبه: ${application.interviewDate} - ${application.interviewTime}`
-            : "\nزمان مصاحبه هنوز تعیین نشده است.";
+    // =========================================
+    // 07. View Specialist Details
+    // =========================================
 
-        alert(
-            `نام شرکت: ${application.company}\n` +
-            `تخصص: ${application.specialty}\n` +
-            `تاریخ ارسال: ${application.date}\n` +
-            `نماینده شرکت: ${application.contact}\n\n` +
-            `توضیحات:\n${application.description}` +
-            interviewInfo
-        );
-    }
+    function formatInterviewDateTime(value) {
+        if (!value) return "ثبت نشده";
 
+        const normalizedValue = String(value).replace(" ", "T");
 
-// =========================================
-// Delete Application Modal
-// =========================================
+        const date = new Date(normalizedValue);
 
-    let deleteModal = document.querySelector(".delete-modal");
-
-    if (!deleteModal) {
-        deleteModal = document.createElement("div");
-        deleteModal.className = "delete-modal";
-        document.body.appendChild(deleteModal);
-    }
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, character => {
-            const entities = {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            };
-
-            return entities[character];
-        });
-    }
-
-    function closeModal(modal) {
-        modal.classList.remove("show");
-
-        setTimeout(() => {
-            if (!modal.classList.contains("show")) {
-                modal.innerHTML = "";
-            }
-        }, 200);
-    }
-
-    function openDeleteModal(application) {
-        deleteModal.innerHTML = `
-        <div class="delete-modal-content">
-
-            <div class="delete-modal-icon">
-                <i class="fa-light fa-trash-can"></i>
-            </div>
-
-            <div class="delete-modal-header">
-                <h3>تأیید حذف درخواست</h3>
-
-                <button
-                    type="button"
-                    class="delete-modal-close"
-                    aria-label="بستن"
-                >
-                    <i class="fa-light fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="delete-modal-body">
-
-                <p>
-                    آیا از حذف این درخواست اطمینان دارید؟
-                </p>
-
-                <div class="delete-specialist-name">
-                    ${escapeHTML(application.company)}
-                </div>
-
-                <span class="delete-warning">
-                    پس از حذف، این درخواست از فهرست درخواست‌های شرکت‌ها حذف خواهد شد.
-                </span>
-
-            </div>
-
-            <div class="delete-modal-actions">
-
-                <button
-                    type="button"
-                    class="delete-cancel-btn"
-                >
-                    انصراف
-                </button>
-
-                <button
-                    type="button"
-                    class="delete-confirm-btn"
-                >
-                    <i class="fa-light fa-trash-can"></i>
-                    حذف درخواست
-                </button>
-
-            </div>
-
-        </div>
-    `;
-
-        // نمایش مدال
-        requestAnimationFrame(() => {
-            deleteModal.classList.add("show");
-        });
-
-        // بستن مدال
-        function handleClose() {
-            closeModal(deleteModal);
+        if (Number.isNaN(date.getTime())) {
+            return value;
         }
 
-        deleteModal.querySelector(".delete-modal-close")
-            .addEventListener("click", handleClose);
-
-        deleteModal.querySelector(".delete-cancel-btn")
-            .addEventListener("click", handleClose);
-
-        // تأیید حذف
-        deleteModal.querySelector(".delete-confirm-btn")
-            .addEventListener("click", () => {
-                applications = applications.filter(
-                    item => item.id !== application.id
-                );
-
-                renderTable();
-                closeModal(deleteModal);
-            });
-
-        // بستن با کلیک روی فضای بیرون مدال
-        deleteModal.addEventListener("click", function handleBackdrop(event) {
-            if (event.target === deleteModal) {
-                handleClose();
+        return new Intl.DateTimeFormat(
+            "fa-IR-u-ca-persian",
+            {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
             }
-        }, { once: true });
+        ).format(date);
     }
 
-// =========================================
-// Delete Application
-// =========================================
+    function showSpecialistDetails(specialist) {
+        const interviews = Array.isArray(specialist.interviews)
+            ? specialist.interviews
+            : [];
 
-    function deleteApplication(applicationId) {
-        const application = applications.find(
-            item => item.id === applicationId
-        );
+        let details =
+            `نام متخصص: ${getSpecialistName(specialist)}\n` +
+            `تخصص اصلی: ${getSpecialtyLabel(specialist.specialty)}\n\n` +
+            `------------------------------\n` +
+            `زمان‌های تعیین‌شده مصاحبه\n` +
+            `------------------------------\n\n`;
 
-        if (!application) return;
+        if (interviews.length === 0) {
+            details += "هنوز زمانی برای مصاحبه تعیین نشده است.";
+        } else {
+            interviews.forEach((interview, index) => {
+                details +=
+                    `مصاحبه ${toPersianNumber(index + 1)}\n` +
+                    `تاریخ و ساعت: ${formatInterviewDateTime(
+                        interview.scheduled_at
+                    )}\n`;
 
-        openDeleteModal(application);
+                if (interview.company_message) {
+                    details +=
+                        `پیام شرکت: ${interview.company_message}\n`;
+                }
+
+                details += "\n";
+            });
+        }
+
+        alert(details);
     }
-
 
     // =========================================
-    // 07. Jalali Calendar Helpers
+    // 08. Remove Specialist From Current List
+    // =========================================
+
+    function removeSpecialistFromList(specialist) {
+        const confirmed = confirm(
+            `آیا می‌خواهید «${getSpecialistName(specialist)}» ` +
+            `را از فهرست متخصصان پیشنهادی حذف کنید؟\n\n` +
+            `این عملیات اطلاعات متخصص را از سامانه حذف نمی‌کند.`
+        );
+
+        if (!confirmed) return;
+
+        specialists = specialists.filter(
+            item => Number(item.id) !== Number(specialist.id)
+        );
+
+        renderTable();
+    }
+
+    // =========================================
+    // 09. Jalali Calendar Helpers
     // =========================================
 
     const persianDateFormatter = new Intl.DateTimeFormat(
@@ -538,9 +494,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-
     function jalaliToGregorian(year, month, day) {
-        // تعداد روزهای گذشته از ابتدای سال شمسی
         let dayOffset = 0;
 
         if (month <= 6) {
@@ -551,7 +505,6 @@ document.addEventListener("DOMContentLoaded", () => {
             dayOffset = 336 + day - 1;
         }
 
-        // تاریخ تقریبی شروع سال شمسی در تقویم میلادی
         const approximateDate = new Date(
             year + 621,
             2,
@@ -559,7 +512,6 @@ document.addEventListener("DOMContentLoaded", () => {
             12
         );
 
-        // بررسی چند روز اطراف تاریخ تقریبی برای پیدا کردن تاریخ دقیق
         for (let offset = -5; offset <= 5; offset++) {
             const date = new Date(approximateDate);
 
@@ -579,12 +531,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return null;
     }
 
-
     function getMonthDays(year, month) {
         let days = 0;
 
         for (let day = 1; day <= 31; day++) {
-            if (!jalaliToGregorian(year, month, day)) break;
+            if (!jalaliToGregorian(year, month, day)) {
+                break;
+            }
+
             days++;
         }
 
@@ -596,7 +550,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!date) return 0;
 
-        // شنبه = ۰
         return (date.getDay() + 1) % 7;
     }
 
@@ -610,6 +563,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getTodayJalali() {
         return getPersianParts(new Date());
+    }
+
+    function isPastDate(year, month, day) {
+        const selectedDate = jalaliToGregorian(
+            year,
+            month,
+            day
+        );
+
+        if (!selectedDate) return true;
+
+        const today = new Date();
+
+        today.setHours(0, 0, 0, 0);
+        selectedDate.setHours(0, 0, 0, 0);
+
+        return selectedDate < today;
+    }
+
+    function getGregorianDateTime(year, month, day, hour, minute) {
+        const date = jalaliToGregorian(year, month, day);
+
+        if (!date) return null;
+
+        const yearValue = date.getFullYear();
+        const monthValue = String(date.getMonth() + 1).padStart(2, "0");
+        const dayValue = String(date.getDate()).padStart(2, "0");
+
+        return (
+            `${yearValue}-${monthValue}-${dayValue} ` +
+            `${hour}:${minute}`
+        );
     }
 
     const persianMonths = [
@@ -638,37 +623,35 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
 
     // =========================================
-    // 08. Calendar Elements
+    // 10. Calendar Elements
     // =========================================
 
-    let calendarDialog = document.querySelector(
-        ".interview-calendar-backdrop"
-    );
+    const calendarDialog = document.createElement("dialog");
 
-    if (!calendarDialog) {
-        calendarDialog = document.createElement("dialog");
-        calendarDialog.className = "interview-calendar-backdrop";
-        document.body.appendChild(calendarDialog);
-    }
+    calendarDialog.className = "interview-calendar-backdrop";
 
-    let activeApplication = null;
+    document.body.appendChild(calendarDialog);
+
+    let activeSpecialist = null;
+
     let calendarYear;
     let calendarMonth;
+
     let selectedDay = null;
-    let selectedHour = "10";
-    let selectedMinute = "00";
 
     // =========================================
-    // 09. Calendar Markup
+    // 11. Calendar Markup
     // =========================================
 
     function createCalendarMarkup() {
         calendarDialog.innerHTML = `
             <div class="interview-calendar-header">
+
                 <div>
                     <span class="interview-calendar-title">
                         تعیین زمان مصاحبه
                     </span>
+
                     <span class="interview-calendar-company"></span>
                 </div>
 
@@ -679,11 +662,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 >
                     <i class="fa-light fa-xmark"></i>
                 </button>
+
             </div>
 
             <div class="interview-calendar-body">
 
                 <div class="interview-calendar-month">
+
                     <button
                         type="button"
                         class="interview-calendar-prev"
@@ -701,41 +686,53 @@ document.addEventListener("DOMContentLoaded", () => {
                     >
                         <i class="fa-light fa-chevron-left"></i>
                     </button>
+
                 </div>
 
                 <div class="interview-calendar-weekdays">
                     ${weekDays.map(day => `
-                        <div class="interview-calendar-weekday">${day}</div>
+                        <div class="interview-calendar-weekday">
+                            ${day}
+                        </div>
                     `).join("")}
                 </div>
 
                 <div class="interview-calendar-grid"></div>
 
                 <div class="interview-calendar-time">
+
                     <div class="interview-calendar-time-title">
                         <i class="fa-light fa-clock"></i>
                         انتخاب ساعت مصاحبه
                     </div>
 
                     <div class="interview-calendar-time-fields">
+
                         <div class="interview-calendar-time-field">
                             <label for="interviewHour">ساعت</label>
+
                             <select id="interviewHour">
                                 ${Array.from({ length: 24 }, (_, i) => `
                                     <option value="${String(i).padStart(2, "0")}">
-                                        ${toPersianNumber(String(i).padStart(2, "0"))}
+                                        ${toPersianNumber(
+            String(i).padStart(2, "0")
+        )}
                                     </option>
                                 `).join("")}
                             </select>
                         </div>
 
-                        <span class="interview-calendar-time-separator">:</span>
+                        <span class="interview-calendar-time-separator">
+                            :
+                        </span>
 
                         <div class="interview-calendar-time-field">
                             <label for="interviewMinute">دقیقه</label>
+
                             <select id="interviewMinute">
                                 ${Array.from({ length: 12 }, (_, i) => {
-            const minute = String(i * 5).padStart(2, "0");
+            const minute = String(i * 5)
+                .padStart(2, "0");
 
             return `
                                         <option value="${minute}">
@@ -745,17 +742,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }).join("")}
                             </select>
                         </div>
+
                     </div>
+
                 </div>
 
                 <div class="interview-calendar-selected">
                     <i class="fa-light fa-calendar-check"></i>
+
                     <span class="interview-calendar-selected-text">
                         ابتدا یک تاریخ انتخاب کنید.
                     </span>
                 </div>
 
+                <div class="interview-calendar-error"></div>
+
                 <div class="interview-calendar-actions">
+
                     <button
                         type="button"
                         class="interview-calendar-cancel"
@@ -770,6 +773,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     >
                         ثبت زمان مصاحبه
                     </button>
+
                 </div>
 
             </div>
@@ -779,7 +783,7 @@ document.addEventListener("DOMContentLoaded", () => {
     createCalendarMarkup();
 
     // =========================================
-    // 10. Calendar Rendering
+    // 12. Calendar Rendering
     // =========================================
 
     function renderCalendar() {
@@ -791,19 +795,28 @@ document.addEventListener("DOMContentLoaded", () => {
             ".interview-calendar-grid"
         );
 
-        const today = getTodayJalali();
-
         monthLabel.textContent =
-            `${persianMonths[calendarMonth - 1]} ${toPersianNumber(calendarYear)}`;
+            `${persianMonths[calendarMonth - 1]} ` +
+            `${toPersianNumber(calendarYear)}`;
 
         grid.innerHTML = "";
 
-        const firstDay = getWeekDay(calendarYear, calendarMonth, 1);
-        const daysInMonth = getMonthDays(calendarYear, calendarMonth);
+        const firstDay = getWeekDay(
+            calendarYear,
+            calendarMonth,
+            1
+        );
+
+        const daysInMonth = getMonthDays(
+            calendarYear,
+            calendarMonth
+        );
 
         for (let i = 0; i < firstDay; i++) {
             const emptyCell = document.createElement("div");
+
             emptyCell.className = "interview-calendar-empty";
+
             grid.appendChild(emptyCell);
         }
 
@@ -814,6 +827,8 @@ document.addEventListener("DOMContentLoaded", () => {
             button.className = "interview-calendar-day";
             button.textContent = toPersianNumber(day);
             button.dataset.day = day;
+
+            const today = getTodayJalali();
 
             const isToday =
                 today.year === calendarYear &&
@@ -828,8 +843,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 button.classList.add("selected");
             }
 
+            if (isPastDate(calendarYear, calendarMonth, day)) {
+                button.disabled = true;
+                button.classList.add("disabled");
+            }
+
             button.addEventListener("click", () => {
                 selectedDay = day;
+
                 renderCalendar();
                 updateSelectedDate();
             });
@@ -859,13 +880,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
             confirmButton.disabled = false;
         } else {
-            selectedText.textContent = "ابتدا یک تاریخ انتخاب کنید.";
+            selectedText.textContent =
+                "ابتدا یک تاریخ انتخاب کنید.";
+
             confirmButton.disabled = true;
         }
     }
 
+    function showCalendarError(message) {
+        const errorElement = calendarDialog.querySelector(
+            ".interview-calendar-error"
+        );
+
+        errorElement.textContent = message;
+    }
+
     // =========================================
-    // 11. Calendar Navigation
+    // 13. Calendar Navigation
     // =========================================
 
     calendarDialog.querySelector(
@@ -895,45 +926,28 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // =========================================
-    // 12. Open Calendar
+    // 14. Open Calendar
     // =========================================
 
-    function openInterviewCalendar(application) {
-        activeApplication = application;
+    function openInterviewCalendar(specialist) {
+        activeSpecialist = specialist;
 
         const today = getTodayJalali();
 
         calendarYear = today.year;
         calendarMonth = today.month;
+
         selectedDay = null;
-
-        selectedHour = "10";
-        selectedMinute = "00";
-
-        if (application.interviewDate) {
-            const dateParts = application.interviewDate
-                .split("/")
-                .map(part => Number(toEnglishNumber(part)));
-
-            if (dateParts.length === 3) {
-                calendarYear = dateParts[0];
-                calendarMonth = dateParts[1];
-                selectedDay = dateParts[2];
-            }
-        }
-
-        if (application.interviewTime) {
-            const timeParts = application.interviewTime.split(":");
-            selectedHour = timeParts[0] || "10";
-            selectedMinute = timeParts[1] || "00";
-        }
 
         calendarDialog.querySelector(
             ".interview-calendar-company"
-        ).textContent = application.company;
+        ).textContent = getSpecialistName(specialist);
 
-        calendarDialog.querySelector("#interviewHour").value = selectedHour;
-        calendarDialog.querySelector("#interviewMinute").value = selectedMinute;
+        calendarDialog.querySelector("#interviewHour").value = "10";
+
+        calendarDialog.querySelector("#interviewMinute").value = "00";
+
+        showCalendarError("");
 
         renderCalendar();
 
@@ -943,7 +957,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================================
-    // 13. Calendar Events
+    // 15. Close Calendar
     // =========================================
 
     calendarDialog.querySelector(
@@ -958,42 +972,6 @@ document.addEventListener("DOMContentLoaded", () => {
         calendarDialog.close();
     });
 
-    calendarDialog.querySelector(
-        ".interview-calendar-confirm"
-    ).addEventListener("click", () => {
-        if (!activeApplication || !selectedDay) return;
-
-        const hour = calendarDialog.querySelector("#interviewHour").value;
-        const minute = calendarDialog.querySelector("#interviewMinute").value;
-
-        activeApplication.interviewDate = formatJalaliDate(
-            calendarYear,
-            calendarMonth,
-            selectedDay
-        );
-
-        activeApplication.interviewTime =
-            `${hour}:${minute}`;
-
-        const companyName = activeApplication.company;
-        const interviewDate = activeApplication.interviewDate;
-        const interviewTime = activeApplication.interviewTime;
-
-        calendarDialog.close();
-
-        renderTable();
-
-        alert(
-            `زمان مصاحبه شرکت «${companyName}» ثبت شد.\n\n` +
-            `تاریخ: ${interviewDate}\n` +
-            `ساعت: ${toPersianNumber(interviewTime)}`
-        );
-    });
-
-    // =========================================
-    // 14. Close Dialog on Backdrop Click
-    // =========================================
-
     calendarDialog.addEventListener("click", event => {
         if (event.target === calendarDialog) {
             calendarDialog.close();
@@ -1001,29 +979,181 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // =========================================
-    // 15. Public Table API
+    // 16. Submit Interview Request
     // =========================================
 
-    window.adminApplicationsTable = {
-        setData(data) {
-            applications = Array.isArray(data) ? data : [];
-            currentPage = 1;
-            renderTable();
-        },
+    calendarDialog.querySelector(
+        ".interview-calendar-confirm"
+    ).addEventListener("click", async () => {
 
-        addApplication(application) {
-            applications.push({
-                ...application,
-                id: application.id || Date.now()
+        if (!activeSpecialist || !selectedDay) {
+            return;
+        }
+
+        const confirmButton = calendarDialog.querySelector(
+            ".interview-calendar-confirm"
+        );
+
+        if (!storeUrl || !csrfToken) {
+            showCalendarError(
+                "اطلاعات لازم برای ارسال درخواست در دسترس نیست."
+            );
+
+            return;
+        }
+
+        const specialistId = Number(activeSpecialist.id);
+
+        if (!Number.isInteger(specialistId) || specialistId <= 0) {
+            showCalendarError(
+                "شناسه متخصص معتبر نیست. صفحه را مجدداً بارگذاری کنید."
+            );
+
+            return;
+        }
+
+        const hour = calendarDialog.querySelector(
+            "#interviewHour"
+        ).value;
+
+        const minute = calendarDialog.querySelector(
+            "#interviewMinute"
+        ).value;
+
+        const scheduledAt = getGregorianDateTime(
+            calendarYear,
+            calendarMonth,
+            selectedDay,
+            hour,
+            minute
+        );
+
+        if (!scheduledAt) {
+            showCalendarError(
+                "تاریخ انتخاب‌شده معتبر نیست."
+            );
+
+            return;
+        }
+
+        const selectedDateTime = new Date(
+            scheduledAt.replace(" ", "T")
+        );
+
+        if (
+            Number.isNaN(selectedDateTime.getTime()) ||
+            selectedDateTime <= new Date()
+        ) {
+            showCalendarError(
+                "زمان مصاحبه باید در آینده باشد."
+            );
+
+            return;
+        }
+
+        confirmButton.disabled = true;
+        confirmButton.textContent = "در حال ثبت...";
+
+        showCalendarError("");
+
+        try {
+            const formData = new URLSearchParams();
+
+            formData.append(
+                "specialist_id",
+                String(specialistId)
+            );
+
+            formData.append(
+                "scheduled_at",
+                `${scheduledAt}:00`
+            );
+
+            const response = await fetch(storeUrl, {
+                method: "POST",
+
+                credentials: "same-origin",
+
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                    "X-CSRF-TOKEN": csrfToken,
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+
+                body: formData.toString()
             });
 
-            renderTable();
-        },
+            const result = await response.json();
 
-        removeApplication(id) {
-            applications = applications.filter(
-                application => application.id !== id
+            if (!response.ok || !result.success) {
+                let message = result.message ||
+                    "ثبت درخواست مصاحبه با خطا مواجه شد.";
+
+                if (result.errors) {
+                    const firstError = Object.values(
+                        result.errors
+                    )[0];
+
+                    if (firstError?.length) {
+                        message = firstError[0];
+                    }
+                }
+
+                throw new Error(message);
+            }
+
+            const specialistName = getSpecialistName(
+                activeSpecialist
             );
+
+            const interviewDate = formatJalaliDate(
+                calendarYear,
+                calendarMonth,
+                selectedDay
+            );
+
+            // اضافه کردن مصاحبه ثبت‌شده به اطلاعات متخصص
+            if (!Array.isArray(activeSpecialist.interviews)) {
+                activeSpecialist.interviews = [];
+            }
+
+            activeSpecialist.interviews.unshift({
+                scheduled_at: result.data?.scheduled_at || scheduledAt,
+                company_message: null
+            });
+
+            calendarDialog.close();
+
+            alert(
+                `درخواست مصاحبه برای متخصص «${specialistName}» ` +
+                `با موفقیت ثبت شد.\n\n` +
+                `تاریخ: ${interviewDate}\n` +
+                `ساعت: ${toPersianNumber(`${hour}:${minute}`)}`
+            );
+
+        } catch (error) {
+            showCalendarError(
+                error.message ||
+                "ارتباط با سرور برقرار نشد. دوباره تلاش کنید."
+            );
+
+        } finally {
+            confirmButton.disabled = !selectedDay;
+
+            confirmButton.textContent = "ثبت زمان مصاحبه";
+        }
+    });
+
+    // =========================================
+    // 17. Public Table API
+    // =========================================
+
+    window.companySuggestedSpecialistsTable = {
+        setData(data) {
+            specialists = Array.isArray(data) ? data : [];
+
+            currentPage = 1;
 
             renderTable();
         },
@@ -1033,10 +1163,13 @@ document.addEventListener("DOMContentLoaded", () => {
         },
 
         getData() {
-            return [...applications];
+            return [...specialists];
         }
     };
 
-    // Initial Render
+    // =========================================
+    // 18. Initial Render
+    // =========================================
+
     renderTable();
 });

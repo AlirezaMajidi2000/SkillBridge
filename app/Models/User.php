@@ -64,4 +64,21 @@ class User extends Authenticatable
     {
         return $this->hasOne(CompanyProfile::class, 'user_id');
     }
+
+    public function companyInterviewRequests()
+    {
+        return $this->hasMany(
+            InterviewRequest::class,
+            'company_user_id'
+        );
+    }
+
+    public function specialistInterviewRequests()
+    {
+        return $this->hasMany(
+            InterviewRequest::class,
+            'specialist_user_id'
+        );
+    }
+
 }

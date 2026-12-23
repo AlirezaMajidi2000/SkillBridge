@@ -91,6 +91,12 @@ Route::middleware(['auth', 'role:CompanyAdmin'])->group(function () {
 
     });
 
+    Route::post(
+        '/company/interview-requests',
+        [\App\Http\Controllers\Company\InterviewRequestController::class, 'store']
+    )->middleware(['auth', 'role:CompanyAdmin', 'active'])
+        ->name('company.interview-requests.store');
+
     Route::get('/company/step1', [CompanyProfileController::class, 'step1'])
         ->name('company.profile.step1');
 

@@ -1,513 +1,447 @@
 
-// Applications DataTable
+// =========================================
+// Specialist Applications
+// =========================================
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener("DOMContentLoaded", () => {
 
-    const table = document.querySelector('.applications-table');
+    // =========================================
+    // 01. DOM Elements
+    // =========================================
 
-    if (!table) return;
+    const tableBody = document.querySelector(".applications-table tbody");
+    const searchInput = document.querySelector(".datatable-search");
+    const limitSelect = document.querySelector(".datatable-limit");
+    const infoElement = document.querySelector(".datatable-info");
+    const paginationElement = document.querySelector(".datatable-pagination");
 
-    const tbody = table.querySelector('tbody');
-    const headers = table.querySelectorAll('th[data-sort]');
+    if (!tableBody) return;
 
-    // داده‌های آزمایشی درخواست‌ها
-    let applications = [
-        {
-            id: 1,
-            name: 'نگار احمدی',
-            avatar: 'ن',
-            code: 'AJ-1028',
-            title: 'طراح رابط کاربری',
-            company: 'راهکار گستران',
-            date: '۱۴۰۵/۰۸/۲۹',
-            dateValue: 14050829,
-            status: 'جدید',
-            statusClass: 'info'
-        },
-        {
-            id: 2,
-            name: 'علی رضایی',
-            avatar: 'ع',
-            code: 'AJ-1024',
-            title: 'توسعه‌دهنده فرانت‌اند',
-            company: 'داده‌پردازان',
-            date: '۱۴۰۵/۰۸/۲۸',
-            dateValue: 14050828,
-            status: 'در حال بررسی',
-            statusClass: 'pending'
-        },
-        {
-            id: 3,
-            name: 'سارا محمدی',
-            avatar: 'س',
-            code: 'AJ-1018',
-            title: 'کارشناس بازاریابی',
-            company: 'پیشگامان صنعت',
-            date: '۱۴۰۵/۰۸/۲۶',
-            dateValue: 14050826,
-            status: 'پذیرفته‌شده',
-            statusClass: 'success'
-        },
+    // =========================================
+    // 02. Real Database Data
+    // =========================================
 
-    ];
+    let applications = Array.isArray(window.specialistInterviewRequests)
+        ? window.specialistInterviewRequests
+        : [];
 
     let currentPage = 1;
-    let rowsPerPage = 5;
-    let searchValue = '';
-    let sortKey = '';
-    let sortDirection = 'asc';
+    let rowsPerPage = Number(limitSelect?.value) || 5;
+    let sortField = "date";
+    let sortDirection = "desc";
 
-    const collator = new Intl.Collator('fa');
+    const collator = new Intl.Collator("fa");
 
-    const controls = table.closest('.card').querySelector('.datatable-controls');
-    const footer = table.closest('.card').querySelector('.datatable-footer');
+    // =========================================
+    // 03. Helpers
+    // =========================================
 
-    const searchInput = controls.querySelector('.datatable-search');
-    const limitSelect = controls.querySelector('.datatable-limit');
-    const info = footer.querySelector('.datatable-info');
-    const pagination = footer.querySelector('.datatable-pagination');
-
-    // تبدیل اعداد انگلیسی به فارسی
-    function toPersianNumber(number) {
-        return String(number).replace(
+    function toPersianNumber(value) {
+        return String(value ?? "").replace(
             /\d/g,
-            digit => '۰۱۲۳۴۵۶۷۸۹'[digit]
+            digit => "۰۱۲۳۴۵۶۷۸۹"[digit]
         );
     }
 
-    // جلوگیری از ورود HTML ناخواسته
     function escapeHTML(value) {
-        return String(value ?? '').replace(/[&<>"']/g, char => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#039;'
-        })[char]);
+        return String(value ?? "").replace(/[&<>"']/g, character => {
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+
+            return entities[character];
+        });
     }
 
-    // وضعیت‌های درخواست
-    const statuses = {
-        new: {
-            status: 'جدید',
-            statusClass: 'info'
-        },
-        reviewing: {
-            status: 'در حال بررسی',
-            statusClass: 'pending'
-        },
-        accepted: {
-            status: 'پذیرفته‌شده',
-            statusClass: 'success'
-        },
-        rejected: {
-            status: 'ردشده',
-            statusClass: 'rejected'
-        }
-    };
+    // =========================================
+    // 04. Filtering and Sorting
+    // =========================================
 
-    // فیلتر و مرتب‌سازی
     function getFilteredApplications() {
+        const searchTerm = searchInput?.value.trim().toLowerCase() || "";
 
-        let result = applications.filter(application => {
-
-            const searchable = [
-                application.name,
-                application.code,
-                application.title,
-                application.company,
-                application.date,
-                application.status
-            ].join(' ').toLowerCase();
-
-            return searchable.includes(searchValue.toLowerCase());
-
+        const filtered = applications.filter(application => {
+            return String(application.company ?? "")
+                .toLowerCase()
+                .includes(searchTerm);
         });
 
-        if (sortKey) {
+        filtered.sort((a, b) => {
+            let firstValue = a[sortField];
+            let secondValue = b[sortField];
 
-            result.sort((a, b) => {
+            if (sortField === "date") {
+                firstValue = a.scheduled_at || "";
+                secondValue = b.scheduled_at || "";
+            }
 
-                let first = a[sortKey];
-                let second = b[sortKey];
+            let result;
 
-                if (sortKey === 'date') {
-                    first = a.dateValue;
-                    second = b.dateValue;
-
-                    return sortDirection === 'asc'
-                        ? first - second
-                        : second - first;
-                }
-
-                const comparison = collator.compare(
-                    String(first ?? ''),
-                    String(second ?? '')
+            if (sortField === "date") {
+                result = String(firstValue ?? "").localeCompare(
+                    String(secondValue ?? "")
                 );
+            } else {
+                result = collator.compare(
+                    String(firstValue ?? ""),
+                    String(secondValue ?? "")
+                );
+            }
 
-                return sortDirection === 'asc'
-                    ? comparison
-                    : -comparison;
+            return sortDirection === "asc" ? result : -result;
+        });
 
-            });
-
-        }
-
-        return result;
+        return filtered;
     }
 
-    // نمایش جدول
-    function renderTable() {
+    // =========================================
+    // 05. Render Table
+    // =========================================
 
+    function renderTable() {
         const filteredApplications = getFilteredApplications();
 
-        const totalUsers = filteredApplications.length;
-        const totalPages = Math.ceil(totalUsers / rowsPerPage);
+        const totalItems = filteredApplications.length;
 
-        if (totalPages > 0 && currentPage > totalPages) {
+        const totalPages = Math.max(
+            1,
+            Math.ceil(totalItems / rowsPerPage)
+        );
+
+        if (currentPage > totalPages) {
             currentPage = totalPages;
         }
 
-        const start = (currentPage - 1) * rowsPerPage;
-        const end = start + rowsPerPage;
+        const startIndex = (currentPage - 1) * rowsPerPage;
 
-        const visibleApplications = filteredApplications.slice(start, end);
+        const visibleApplications = filteredApplications.slice(
+            startIndex,
+            startIndex + rowsPerPage
+        );
 
-        tbody.innerHTML = '';
+        tableBody.innerHTML = "";
 
         if (visibleApplications.length === 0) {
-
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="6">درخواستی پیدا نشد.</td>
+            tableBody.innerHTML = `
+                <tr class="empty-row">
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="fa-light fa-inbox"></i>
+                            <h3>درخواستی دریافت نکرده‌اید</h3>
+                            <p>
+                                در حال حاضر هیچ درخواست مصاحبه‌ای
+                                از طرف شرکت‌ها برای شما ثبت نشده است.
+                            </p>
+                        </div>
+                    </td>
                 </tr>
             `;
-
         } else {
+            visibleApplications.forEach((application, index) => {
+                const rowNumber = startIndex + index + 1;
 
-            visibleApplications.forEach(application => {
+                const row = document.createElement("tr");
 
-                tbody.insertAdjacentHTML('beforeend', `
-                    <tr data-application-id="${escapeHTML(application.id)}">
+                row.innerHTML = `
+                    <td>${toPersianNumber(rowNumber)}</td>
 
-                        <td>
-                            <div class="person">
-                                <span class="mini-avatar">
-                                    ${escapeHTML(application.avatar)}
-                                </span>
+                    <td>${escapeHTML(application.company)}</td>
 
-                                <span>
-                                    <b>${escapeHTML(application.name)}</b>
-                                    <small>شناسه: ${escapeHTML(application.code)}</small>
-                                </span>
-                            </div>
-                        </td>
+                    <td>${escapeHTML(application.date)}</td>
 
-                        <td>${escapeHTML(application.title)}</td>
+                    <td>${escapeHTML(toPersianNumber(application.time))}</td>
 
-                        <td>${escapeHTML(application.company)}</td>
-
-                        <td>${escapeHTML(application.date)}</td>
-
-                        <td>
-                            <select
-                                class="status-select"
-                                data-application-id="${escapeHTML(application.id)}"
+                    <td>
+                        <div class="actions">
+                            <button
+                                type="button"
+                                class="action"
+                                data-action="interview"
+                                data-id="${Number(application.id)}"
+                                title="مشاهده اطلاعات مصاحبه"
+                                aria-label="مشاهده اطلاعات مصاحبه"
                             >
-                                <option value="new"
-                                    ${application.statusClass === 'info' ? 'selected' : ''}>
-                                    جدید
-                                </option>
+                                <i class="fa-light fa-eye"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
 
-                                <option value="pending"
-                                    ${application.statusClass === 'pending' ? 'selected' : ''}>
-                                    در حال بررسی
-                                </option>
-
-                                <option value="success"
-                                    ${application.statusClass === 'success' ? 'selected' : ''}>
-                                    پذیرفته‌شده
-                                </option>
-
-                                <option value="rejected"
-                                    ${application.statusClass === 'rejected' ? 'selected' : ''}>
-                                    ردشده
-                                </option>
-                            </select>
-                        </td>
-
-                        <td>
-                            <div class="actions">
-
-                                <button
-                                    class="action"
-                                    type="button"
-                                    data-action="view"
-                                    title="نمایش"
-                                >
-                                    <i class="fa-light fa-eye"></i>
-                                </button>
-
-                                <button
-                                    class="action"
-                                    type="button"
-                                    data-action="edit"
-                                    title="ویرایش"
-                                >
-                                    <i class="fa-light fa-pen-to-square"></i>
-                                </button>
-
-                                <button
-                                    class="action"
-                                    type="button"
-                                    data-action="delete"
-                                    title="حذف"
-                                >
-                                    <i class="fa-light fa-trash-can"></i>
-                                </button>
-
-                            </div>
-                        </td>
-
-                    </tr>
-                `);
-
+                tableBody.appendChild(row);
             });
-
         }
 
-        // اطلاعات تعداد درخواست‌ها
-        info.textContent = totalUsers === 0
-            ? 'هیچ درخواستی وجود ندارد'
-            : `نمایش ${toPersianNumber(start + 1)} تا ${toPersianNumber(Math.min(end, totalUsers))} از ${toPersianNumber(totalUsers)} مورد`;
-
-        renderPagination(totalPages);
+        renderPagination(totalPages, totalItems);
     }
 
-    // صفحه‌بندی
-    function renderPagination(totalPages) {
+    // =========================================
+    // 06. Pagination
+    // =========================================
 
-        pagination.innerHTML = '';
+    function renderPagination(totalPages, totalItems) {
+        if (!paginationElement || !infoElement) return;
 
-        if (totalPages <= 1) return;
+        const startItem = totalItems === 0
+            ? 0
+            : (currentPage - 1) * rowsPerPage + 1;
 
-        function createButton(text, page, disabled = false, active = false) {
+        const endItem = Math.min(
+            currentPage * rowsPerPage,
+            totalItems
+        );
 
-            const button = document.createElement('button');
+        infoElement.textContent =
+            `نمایش ${toPersianNumber(startItem)} تا ${toPersianNumber(endItem)} از ${toPersianNumber(totalItems)} درخواست`;
 
-            button.type = 'button';
+        paginationElement.innerHTML = "";
 
-            button.textContent = /^\d+$/.test(text)
-                ? toPersianNumber(text)
-                : text;
+        if (totalItems === 0) return;
 
-            button.classList.add('pagination-btn');
+        function createPageButton(label, page, disabled = false, active = false) {
+            const button = document.createElement("button");
 
-            if (active) button.classList.add('active');
-
-            if (disabled) button.classList.add('disabled');
-
+            button.type = "button";
+            button.className = active ? "active" : "";
+            button.textContent = label;
             button.disabled = disabled;
 
-            button.addEventListener('click', () => {
-
+            button.addEventListener("click", () => {
                 currentPage = page;
                 renderTable();
-
             });
 
-            pagination.appendChild(button);
+            paginationElement.appendChild(button);
         }
 
-        createButton('قبلی', currentPage - 1, currentPage === 1);
+        createPageButton(
+            "قبلی",
+            currentPage - 1,
+            currentPage === 1
+        );
 
         for (let page = 1; page <= totalPages; page++) {
-
-            createButton(
-                String(page),
+            createPageButton(
+                toPersianNumber(page),
                 page,
                 false,
                 page === currentPage
             );
-
         }
 
-        createButton(
-            'بعدی',
+        createPageButton(
+            "بعدی",
             currentPage + 1,
             currentPage === totalPages
         );
     }
 
-    // جست‌وجو
-    searchInput.addEventListener('input', function () {
+    // =========================================
+    // 07. Search and Sorting Events
+    // =========================================
 
-        searchValue = this.value.trim();
-
+    searchInput?.addEventListener("input", () => {
         currentPage = 1;
-
         renderTable();
-
     });
 
-    // تغییر تعداد ردیف‌ها
-    limitSelect.addEventListener('change', function () {
-
-        rowsPerPage = Number(this.value);
-
+    limitSelect?.addEventListener("change", () => {
+        rowsPerPage = Number(limitSelect.value) || 5;
         currentPage = 1;
-
         renderTable();
-
     });
 
-    // مرتب‌سازی
-    headers.forEach(header => {
+    document.querySelectorAll(
+        ".applications-table th[data-sort]"
+    ).forEach(header => {
 
-        header.style.cursor = 'pointer';
+        header.addEventListener("click", () => {
+            const field = header.dataset.sort;
 
-        header.addEventListener('click', function () {
+            if (!field) return;
 
-            const key = this.dataset.sort;
-
-            if (sortKey === key) {
-
-                sortDirection = sortDirection === 'asc'
-                    ? 'desc'
-                    : 'asc';
-
+            if (sortField === field) {
+                sortDirection = sortDirection === "asc"
+                    ? "desc"
+                    : "asc";
             } else {
-
-                sortKey = key;
-                sortDirection = 'asc';
-
+                sortField = field;
+                sortDirection = "asc";
             }
 
             currentPage = 1;
-
             renderTable();
+        });
+    });
 
+    // =========================================
+    // 08. Interview Information Modal
+    // =========================================
+
+    let interviewModal = document.querySelector(".interview-info-modal");
+
+    if (!interviewModal) {
+        interviewModal = document.createElement("div");
+        interviewModal.className = "interview-info-modal";
+        document.body.appendChild(interviewModal);
+    }
+
+    function closeInterviewModal() {
+        interviewModal.classList.remove("show");
+
+        setTimeout(() => {
+            if (!interviewModal.classList.contains("show")) {
+                interviewModal.innerHTML = "";
+            }
+        }, 200);
+    }
+
+    function openInterviewModal(application) {
+        interviewModal.innerHTML = `
+            <div class="interview-info-content">
+
+                <div class="interview-info-icon">
+                    <i class="fa-light fa-calendar-clock"></i>
+                </div>
+
+                <div class="interview-info-header">
+
+                    <h3>اطلاعات مصاحبه</h3>
+
+                    <button
+                        type="button"
+                        class="interview-info-close"
+                        aria-label="بستن"
+                    >
+                        <i class="fa-light fa-xmark"></i>
+                    </button>
+
+                </div>
+
+                <div class="interview-info-body">
+
+                    <p class="interview-info-description">
+                        زمان مصاحبه شما توسط شرکت تعیین شده است.
+                    </p>
+
+                    <div class="interview-info-company">
+                        ${escapeHTML(application.company)}
+                    </div>
+
+                    <div class="interview-info-details">
+
+                        <div class="interview-info-item">
+                            <span class="interview-info-label">
+                                <i class="fa-light fa-calendar"></i>
+                                تاریخ مصاحبه
+                            </span>
+
+                            <strong>
+                                ${escapeHTML(application.date)}
+                            </strong>
+                        </div>
+
+                        <div class="interview-info-item">
+                            <span class="interview-info-label">
+                                <i class="fa-light fa-clock"></i>
+                                ساعت مصاحبه
+                            </span>
+
+                            <strong>
+                                ${escapeHTML(toPersianNumber(application.time))}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    ${
+            application.company_message
+                ? `
+                                <div class="interview-info-message">
+                                    <span>پیام شرکت</span>
+                                    <p>${escapeHTML(application.company_message)}</p>
+                                </div>
+                            `
+                : ""
+        }
+
+                </div>
+
+                <div class="interview-info-actions">
+
+                    <button
+                        type="button"
+                        class="interview-info-confirm"
+                    >
+                        متوجه شدم
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+        requestAnimationFrame(() => {
+            interviewModal.classList.add("show");
         });
 
-    });
+        interviewModal.querySelector(".interview-info-close")
+            .addEventListener("click", closeInterviewModal);
 
-    // تغییر وضعیت درخواست
-    tbody.addEventListener('change', function (event) {
+        interviewModal.querySelector(".interview-info-confirm")
+            .addEventListener("click", closeInterviewModal);
 
-        if (!event.target.classList.contains('status-select')) return;
+        interviewModal.addEventListener("click", function handleBackdrop(event) {
+            if (event.target === interviewModal) {
+                closeInterviewModal();
+            }
+        }, { once: true });
+    }
 
-        const applicationId = Number(event.target.dataset.applicationId);
+    // =========================================
+    // 09. Table Actions
+    // =========================================
 
-        const newStatus = event.target.value;
+    tableBody.addEventListener("click", event => {
+        const actionButton = event.target.closest("[data-action]");
 
-        const application = applications.find(
-            item => item.id === applicationId
-        );
+        if (!actionButton) return;
 
-        if (!application || !statuses[newStatus]) return;
-
-        application.status = statuses[newStatus].status;
-
-        application.statusClass = statuses[newStatus].statusClass;
-
-    });
-
-    // عملیات جدول
-    tbody.addEventListener('click', function (event) {
-
-        const button = event.target.closest('[data-action]');
-
-        if (!button) return;
-
-        const row = button.closest('tr');
-
-        const applicationId = Number(row.dataset.applicationId);
+        const applicationId = Number(actionButton.dataset.id);
 
         const application = applications.find(
-            item => item.id === applicationId
+            item => Number(item.id) === applicationId
         );
 
         if (!application) return;
 
-        const action = button.dataset.action;
-
-        // نمایش
-        if (action === 'view') {
-
-            alert(
-                `متخصص: ${application.name}\n` +
-                `شناسه: ${application.code}\n` +
-                `عنوان فرصت: ${application.title}\n` +
-                `شرکت: ${application.company}\n` +
-                `تاریخ ارسال: ${application.date}\n` +
-                `وضعیت: ${application.status}`
-            );
-
+        if (actionButton.dataset.action === "interview") {
+            openInterviewModal(application);
         }
-
-        // ویرایش
-        if (action === 'edit') {
-
-            const newTitle = prompt(
-                'عنوان فرصت را ویرایش کنید:',
-                application.title
-            );
-
-            if (newTitle === null || !newTitle.trim()) return;
-
-            application.title = newTitle.trim();
-
-            renderTable();
-
-        }
-
-        // حذف
-        if (action === 'delete') {
-
-            const confirmDelete = confirm(
-                `آیا از حذف درخواست ${application.name} مطمئن هستید؟`
-            );
-
-            if (!confirmDelete) return;
-
-            applications = applications.filter(
-                item => item.id !== applicationId
-            );
-
-            renderTable();
-
-        }
-
     });
 
-    // نمایش اولیه
-    renderTable();
+    // =========================================
+    // 10. Public Table API
+    // =========================================
 
-    // مدیریت اطلاعات جدول
-    window.adminApplicationsTable = {
-
-        setData(newApplications) {
-            applications = newApplications;
-            currentPage = 1;
-            renderTable();
-        },
-
-        addApplication(application) {
-            applications.unshift(application);
-            renderTable();
-        },
-
-        removeApplication(id) {
-            applications = applications.filter(
-                item => item.id !== id
-            );
-            renderTable();
-        },
+    window.specialistApplicationsTable = {
 
         refresh() {
             renderTable();
-        }
+        },
 
+        getData() {
+            return [...applications];
+        }
     };
+
+    // =========================================
+    // 11. Initial Render
+    // =========================================
+
+    renderTable();
 
 });

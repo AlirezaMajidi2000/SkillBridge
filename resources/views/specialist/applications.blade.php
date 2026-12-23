@@ -1,4 +1,3 @@
-
 @extends('layouts.admin')
 
 @section('title', 'درخواست‌های همکاری | پنل متخصص آژمان')
@@ -8,19 +7,79 @@
     @php
         $requests = $requests ?? collect();
 
-        $statusLabels = [
-            'PENDING' => 'در انتظار بررسی',
-            'ACCEPTED' => 'پذیرفته‌شده',
-            'REJECTED' => 'ردشده',
-            'CANCELLED' => 'لغوشده',
-        ];
+        $toPersianDate = function ($date) {
+            if (!$date) {
+                return '—';
+            }
 
-        $statusClasses = [
-            'PENDING' => 'status-warning',
-            'ACCEPTED' => 'status-success',
-            'REJECTED' => 'status-danger',
-            'CANCELLED' => 'status-danger',
-        ];
+            $timestamp = $date->timestamp;
+            $gregorian = explode('/', date('Y/m/d', $timestamp));
+
+            $gy = (int) $gregorian[0];
+            $gm = (int) $gregorian[1];
+            $gd = (int) $gregorian[2];
+
+            $gDaysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            $jDaysInMonth = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
+
+            $gy -= 1600;
+            $gm -= 1;
+            $gd -= 1;
+
+            $gDayNo = 365 * $gy
+                + (int) (($gy + 3) / 4)
+                - (int) (($gy + 99) / 100)
+                + (int) (($gy + 399) / 400);
+
+            for ($i = 0; $i < $gm; $i++) {
+                $gDayNo += $gDaysInMonth[$i];
+            }
+
+            if (
+                $gm > 1 &&
+                (($gy + 1600) % 4 === 0 &&
+                    (($gy + 1600) % 100 !== 0 ||
+                        ($gy + 1600) % 400 === 0))
+            ) {
+                $gDayNo++;
+            }
+
+            $gDayNo += $gd;
+
+            $jDayNo = $gDayNo - 79;
+            $jNp = (int) ($jDayNo / 12053);
+            $jDayNo %= 12053;
+
+            $jy = 979 + 33 * $jNp + 4 * (int) ($jDayNo / 1461);
+            $jDayNo %= 1461;
+
+            if ($jDayNo >= 366) {
+                $jy += (int) (($jDayNo - 1) / 365);
+                $jDayNo = ($jDayNo - 1) % 365;
+            }
+
+            for ($i = 0; $i < 11 && $jDayNo >= $jDaysInMonth[$i]; $i++) {
+                $jDayNo -= $jDaysInMonth[$i];
+            }
+
+            $jm = $i + 1;
+            $jd = $jDayNo + 1;
+
+            return sprintf('%04d/%02d/%02d', $jy, $jm, $jd);
+        };
+
+        $requestsForJs = $requests->map(function ($request) use ($toPersianDate) {
+            $scheduledAt = $request->scheduled_at;
+
+            return [
+                'id' => $request->id,
+                'company' => $request->company?->companyProfile?->company_name ?? 'نامشخص',
+                'scheduled_at' => $scheduledAt?->format('Y-m-d H:i'),
+                'date' => $toPersianDate($scheduledAt),
+                'time' => $scheduledAt?->format('H:i') ?? '—',
+                'company_message' => $request->company_message,
+            ];
+        })->values();
     @endphp
 
     <div class="crumb">
@@ -31,7 +90,7 @@
         <div>
             <h1>درخواست‌های همکاری</h1>
             <p>
-                درخواست‌های همکاری و مصاحبه‌ای که شرکت‌ها برای شما ارسال کرده‌اند،
+                درخواست‌های مصاحبه‌ای که شرکت‌ها برای شما ارسال کرده‌اند،
                 در این بخش نمایش داده می‌شوند.
             </p>
         </div>
@@ -65,7 +124,8 @@
                 <tr>
                     <th>ردیف</th>
                     <th data-sort="company">شرکت</th>
-                    <th data-sort="date">تاریخ ارسال</th>
+                    <th data-sort="date">تاریخ مصاحبه</th>
+                    <th data-sort="time">ساعت مصاحبه</th>
                     <th>عملیات</th>
                 </tr>
                 </thead>
@@ -73,41 +133,34 @@
                 <tbody>
                 @forelse($requests as $request)
 
-                    @php
-                        $status = data_get($request, 'status', 'PENDING');
-
-                        $companyName = data_get(
-                            $request,
-                            'company_name',
-                            'نامشخص'
-                        );
-
-                        $createdAt = data_get($request, 'created_at');
-                    @endphp
-
                     <tr>
                         <td>{{ $loop->iteration }}</td>
 
                         <td>
-                            {{ $companyName }}
+                            {{ $request->company?->companyProfile?->company_name ?? 'نامشخص' }}
                         </td>
 
                         <td>
-                            @if($createdAt)
-                                {{ \Illuminate\Support\Carbon::parse($createdAt)->format('Y/m/d') }}
-                            @else
-                                —
-                            @endif
+                            {{ $toPersianDate($request->scheduled_at) }}
                         </td>
 
                         <td>
-                            <span class="status-badge {{ $statusClasses[$status] ?? 'status-warning' }}">
-                                {{ $statusLabels[$status] ?? 'نامشخص' }}
-                            </span>
+                            {{ $request->scheduled_at->format('H:i') }}
                         </td>
 
                         <td>
-                            <span class="text-muted">—</span>
+                            <div class="actions">
+                                <button
+                                    type="button"
+                                    class="action"
+                                    data-action="interview"
+                                    data-id="{{ $request->id }}"
+                                    title="مشاهده اطلاعات مصاحبه"
+                                    aria-label="مشاهده اطلاعات مصاحبه"
+                                >
+                                    <i class="fa-light fa-eye"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
 
@@ -121,7 +174,7 @@
                                 <h3>درخواستی دریافت نکرده‌اید</h3>
 
                                 <p>
-                                    در حال حاضر هیچ درخواست همکاری یا مصاحبه‌ای
+                                    در حال حاضر هیچ درخواست مصاحبه‌ای
                                     از طرف شرکت‌ها برای شما ثبت نشده است.
                                 </p>
                             </div>
@@ -137,9 +190,9 @@
 
         <div class="datatable-footer">
 
-        <span class="datatable-info">
-            تعداد درخواست‌ها: {{ $requests->count() }}
-        </span>
+            <span class="datatable-info">
+                تعداد درخواست‌ها: {{ $requests->count() }}
+            </span>
 
             <div class="datatable-pagination"></div>
 
@@ -177,36 +230,13 @@
             max-width: 450px;
             margin: 0 auto;
         }
-
-        .status-badge {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            white-space: nowrap;
-        }
-
-        .status-warning {
-            background: #fff4db;
-            color: #946200;
-        }
-
-        .status-success {
-            background: #e5f7ed;
-            color: #16834a;
-        }
-
-        .status-danger {
-            background: #fdeaea;
-            color: #c0392b;
-        }
-
-        .text-muted {
-            color: #999;
-        }
     </style>
 @endpush
 
 @push('scripts')
+    <script>
+        window.specialistInterviewRequests = {{ Js::from($requestsForJs) }};
+    </script>
+
     <script src="{{ asset('assets/js/applications-specialist.js') }}"></script>
 @endpush
